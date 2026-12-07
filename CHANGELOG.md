@@ -4,6 +4,12 @@
 
 All notable changes to this project will be documented in this file.
 
+### [2.0.2]
+
+#### Fixed
+
+- Color-bulb scene effects write `light.white.sceneData`, `light.white.sceneTransition`, and `light.white.level=100` with the scene id, matching the Imou Life app so the lamp actually applies static and animated scenes (#120).
+
 ### [2.0.1]
 
 #### Fixed
@@ -259,6 +265,12 @@ Supersedes the unreleased 1.3.4.1. Nothing was removed from the public API, so t
 ## 中文
 
 本项目的重要变更均记录于此。
+
+### [2.0.2]
+
+#### 修复
+
+- 彩灯场景效果写入时附带 `light.white.sceneData`、`light.white.sceneTransition` 与 `light.white.level=100`，与乐橙 App 一致，静态与动态场景才能真正落到灯上（#120）。
 
 ### [2.0.1]
 

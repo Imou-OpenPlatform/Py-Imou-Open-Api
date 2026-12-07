@@ -6,6 +6,7 @@ light itself, not a separate switch.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Set as AbstractSet
 from math import isfinite
 from typing import Any
@@ -18,6 +19,8 @@ BULB_PROP_HUE = "light.white.hue"
 BULB_PROP_SATURATION = "light.white.saturation"
 BULB_PROP_VALUE = "light.white.colorLevel"
 BULB_PROP_SCENE = "light.white.scene"
+BULB_PROP_SCENE_DATA = "light.white.sceneData"
+BULB_PROP_SCENE_TRANSITION = "light.white.sceneTransition"
 
 MODE_WHITE = 0
 MODE_COLOR = 1
@@ -35,6 +38,12 @@ BULB_V2_PROPERTY_IDS = (
     BULB_PROP_SATURATION,
     BULB_PROP_VALUE,
     BULB_PROP_SCENE,
+)
+
+# Written with a scene effect; not polled into local bulb state.
+BULB_SCENE_WRITE_PROPERTY_IDS = (
+    BULB_PROP_SCENE_DATA,
+    BULB_PROP_SCENE_TRANSITION,
 )
 
 
@@ -60,6 +69,53 @@ BULB_SCENES: tuple[tuple[str, int], ...] = (
 
 _SCENE_BY_NAME = dict(BULB_SCENES)
 _NAME_BY_SCENE = {value: name for name, value in BULB_SCENES}
+
+# Captured from the Imou Life app on CL2B (IOT-CL2B-5-E27-EU). Scene id alone
+# does not recolor the lamp; the App always writes these with mode and scene.
+_BULB_SCENE_COLORS: dict[str, list[dict[str, int]]] = {
+    "Daylight": [{"bright": 100, "temp": 6000}],
+    "Night light": [{"bright": 10, "temp": 2700}],
+    "Movie": [{"h": 211, "s": 57, "v": 1}],
+    "Relax": [{"h": 330, "s": 20, "v": 1}],
+    "Romantic": [
+        {"h": 331, "s": 49, "v": 80},
+        {"h": 0, "s": 100, "v": 80},
+        {"h": 300, "s": 63, "v": 80},
+    ],
+    "Party": [
+        {"h": 355, "s": 100, "v": 100},
+        {"h": 117, "s": 93, "v": 100},
+        {"h": 240, "s": 100, "v": 100},
+        {"h": 61, "s": 93, "v": 100},
+        {"h": 173, "s": 89, "v": 100},
+        {"h": 274, "s": 93, "v": 100},
+    ],
+    "Christmas": [
+        {"h": 117, "s": 99, "v": 51},
+        {"h": 0, "s": 100, "v": 100},
+    ],
+    "Halloween": [
+        {"h": 29, "s": 87, "v": 46},
+        {"h": 48, "s": 100, "v": 100},
+    ],
+    "Wake up": [{"bright": 100, "temp": 5000}],
+}
+_BULB_SCENE_TRANSITIONS: dict[str, dict[str, int]] = {
+    "Daylight": {"mode": 0, "speed": 0},
+    "Night light": {"mode": 0, "speed": 0},
+    "Movie": {"mode": 0, "speed": 0},
+    "Relax": {"mode": 0, "speed": 0},
+    "Romantic": {"mode": 2, "speed": 100},
+    "Party": {"mode": 2, "speed": 100},
+    "Christmas": {"mode": 1, "speed": 800},
+    "Halloween": {"mode": 2, "speed": 100},
+    "Wake up": {"mode": 3, "speed": 900},
+}
+
+
+def _scene_property_json(value: object) -> str:
+    """Compact JSON matching the App's device.property.set body."""
+    return json.dumps(value, separators=(",", ":"))
 
 
 def empty_bulb_state() -> dict[str, Any]:
@@ -168,21 +224,29 @@ def properties_for_turn_on(
     color_temp_kelvin: int | None = None,
     hs_color: tuple[float, float] | None = None,
     effect: str | None = None,
-) -> dict[str, int]:
+) -> dict[str, int | str]:
     """Build one property write for light.turn_on.
 
     White mode is brightness plus color temperature. Color mode is hue,
     saturation, and its own brightness. A write only includes the values the
     caller passed, so moving color temperature does not copy the color
     brightness, and moving the color does not copy the white brightness.
+
+    A named scene also sends sceneData, sceneTransition, and level=100, matching
+    the Imou Life app. Relative intensity stays inside sceneData.
     """
-    payload: dict[str, int] = {BULB_PROP_SWITCH: 1}
+    payload: dict[str, int | str] = {BULB_PROP_SWITCH: 1}
     if effect is not None:
         scene = _SCENE_BY_NAME.get(effect)
         if scene is None:
             raise ValueError(f"unknown bulb effect: {effect}")
         payload[BULB_PROP_MODE] = MODE_SCENE
         payload[BULB_PROP_SCENE] = scene
+        payload[BULB_PROP_SCENE_DATA] = _scene_property_json(_BULB_SCENE_COLORS[effect])
+        payload[BULB_PROP_SCENE_TRANSITION] = _scene_property_json(
+            _BULB_SCENE_TRANSITIONS[effect]
+        )
+        payload[BULB_PROP_BRIGHTNESS] = 100
         return payload
     if hs_color is not None:
         hue, saturation = hs_color

@@ -730,7 +730,7 @@ class ImouHaDeviceManager:
         )
 
     async def async_set_bulb_light(
-        self, device: ImouHaDevice, properties: dict[str, int]
+        self, device: ImouHaDevice, properties: dict[str, int | str]
     ) -> None:
         """Write bulb properties in one call and keep local state in step."""
         if device.bulb_light is None:
