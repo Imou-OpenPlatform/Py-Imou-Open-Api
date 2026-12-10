@@ -13,7 +13,7 @@ labels: bug
 
 ## Environment
 
-- **Region:** China / Overseas
+- **Region:** China / International
 - **Python version:**
 - **pyimouapi version:**
 - **AppId:**

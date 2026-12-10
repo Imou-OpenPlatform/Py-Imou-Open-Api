@@ -46,7 +46,7 @@ All notable changes to this project will be documented in this file.
 
 - Snapshot downloads read the whole picture (truncated JPEG buffers no longer cut the frame).
 - A channel whose step move is rejected with DV2116 or DV1026 uses `ptz.aim.relative` for that press and later presses until the process restarts.
-- Owner cameras (`source` **bind**) use cloud HLS (`bindDeviceLive`). Shared cameras use `getStreamUrl` RTSP. Real-time FLV is not preferred (overseas regions often reject it).
+- Owner cameras (`source` **bind**) use cloud HLS (`bindDeviceLive`). Shared cameras use `getStreamUrl` RTSP. Real-time FLV is not preferred (international gateways often reject it).
 - When the device list says AI Insight is on, status polls call `queryDeviceAiInsight` and map `strategyStatus` onto active / paused / inactive for the AI Insight sensor.
 - Transport timeouts, HTTP errors, and OpenAPI error codes are logged at warning with the endpoint. `TimeoutError` is named in the exception text (its own ``str()`` is empty).
 - Local storage and device volume are read and written as device-scope properties (a channel id was leaving storage stuck at a fake `0`).

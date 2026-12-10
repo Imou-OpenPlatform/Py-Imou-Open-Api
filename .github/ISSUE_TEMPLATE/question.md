@@ -11,7 +11,7 @@ labels: question
 
 ## Environment
 
-- **Region:** China / Overseas
+- **Region:** China / International
 - **Python version:**
 - **pyimouapi version:**
 - **AppId:**
@@ -26,4 +26,4 @@ Optional: paste relevant logs if useful
 **Tip:** For professional support you may also open a ticket:
 
 - **China:** https://open.imou.com/support
-- **Overseas:** https://www.imou.com/support/contact-us
+- **International:** https://www.imou.com/support/contact-us
