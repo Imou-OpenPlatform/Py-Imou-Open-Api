@@ -10,6 +10,8 @@ from pyimouapi.bulb_light import (
     BULB_PROP_MODE,
     BULB_PROP_SATURATION,
     BULB_PROP_SCENE,
+    BULB_PROP_SCENE_DATA,
+    BULB_PROP_SCENE_TRANSITION,
     BULB_PROP_SWITCH,
     BULB_PROP_VALUE,
     MODE_COLOR,
@@ -236,13 +238,29 @@ def test_turn_on_hs_selects_color_mode() -> None:
 
 
 def test_turn_on_effect_selects_a_scene() -> None:
-    """A named effect is scene mode plus that scene enum."""
+    """A named effect writes scene id plus the App scene color and transition."""
     payload = properties_for_turn_on(empty_bulb_state(), effect="Party")
     assert payload == {
         BULB_PROP_SWITCH: 1,
         BULB_PROP_MODE: MODE_SCENE,
         BULB_PROP_SCENE: 5,
+        BULB_PROP_SCENE_DATA: (
+            '[{"h":355,"s":100,"v":100},{"h":117,"s":93,"v":100},'
+            '{"h":240,"s":100,"v":100},{"h":61,"s":93,"v":100},'
+            '{"h":173,"s":89,"v":100},{"h":274,"s":93,"v":100}]'
+        ),
+        BULB_PROP_SCENE_TRANSITION: '{"mode":2,"speed":100}',
+        BULB_PROP_BRIGHTNESS: 100,
     }
+
+
+def test_turn_on_movie_effect_matches_app_capture() -> None:
+    """Movie uses the static blue scene captured from the Imou Life app."""
+    payload = properties_for_turn_on(empty_bulb_state(), effect="Movie")
+    assert payload[BULB_PROP_SCENE] == 2
+    assert payload[BULB_PROP_SCENE_DATA] == '[{"h":211,"s":57,"v":1}]'
+    assert payload[BULB_PROP_SCENE_TRANSITION] == '{"mode":0,"speed":0}'
+    assert payload[BULB_PROP_BRIGHTNESS] == 100
 
 
 def test_unknown_effect_is_rejected() -> None:

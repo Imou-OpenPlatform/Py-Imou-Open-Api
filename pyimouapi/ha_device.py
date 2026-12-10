@@ -730,7 +730,7 @@ class ImouHaDeviceManager:
         )
 
     async def async_set_bulb_light(
-        self, device: ImouHaDevice, properties: dict[str, int]
+        self, device: ImouHaDevice, properties: dict[str, int | str]
     ) -> None:
         """Write bulb properties in one call and keep local state in step."""
         if device.bulb_light is None:
@@ -1709,7 +1709,7 @@ class ImouHaDeviceManager:
         """Return a live URL for this camera.
 
         Owner cameras use the cloud HLS address (bindDeviceLive). Shared
-        cameras use getStreamUrl. Overseas regions often reject real-time FLV.
+        cameras use getStreamUrl. International gateways often reject real-time FLV.
         """
         if (device.source or "") == "bind":
             return await self._async_get_bind_live(

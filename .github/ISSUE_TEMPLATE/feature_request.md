@@ -11,4 +11,4 @@ labels: enhancement
 
 ## Additional context
 
-- **Region:** China / Overseas
+- **Region:** China / International
