@@ -4,6 +4,12 @@
 
 All notable changes to this project will be documented in this file.
 
+### [1.4.6]
+
+#### Fixed
+
+- Every OpenAPI POST and snapshot download sends `Client-Type: HomeAssistant`, including when Home Assistant injects its shared aiohttp session. Session-default headers alone were skipped for that session, so those calls were not tagged as Home Assistant.
+
 ### [1.4.5]
 
 #### Fixed
@@ -224,6 +230,12 @@ Supersedes the unreleased 1.3.4.1. Nothing was removed from the public API, so t
 ## 中文
 
 本项目的重要变更均记录于此。
+
+### [1.4.6]
+
+#### 修复
+
+- 每次 OpenAPI POST 与抓图下载都会带上 `Client-Type: HomeAssistant`，包括 Home Assistant 注入共享 aiohttp session 的情况。仅靠自建 session 的默认头时，这些请求不会被记成 Home Assistant。
 
 ### [1.4.5]
 
