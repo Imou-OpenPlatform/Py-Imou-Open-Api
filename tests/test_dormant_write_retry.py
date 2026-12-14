@@ -25,6 +25,27 @@ def _sleeping_device() -> ImouHaDevice:
 
 
 @pytest.mark.asyncio
+async def test_sleeping_device_retries_close_camera_after_21201() -> None:
+    device = _sleeping_device()
+    manager = ImouHaDeviceManager(MagicMock())
+    writer = AsyncMock(
+        side_effect=[
+            RequestFailedException("Unknown error.", api_code="21201"),
+            None,
+        ]
+    )
+
+    with (
+        patch("pyimouapi.dormant_retry.asyncio.sleep", new=AsyncMock()),
+        patch("pyimouapi.ha_device.async_property_set", writer),
+    ):
+        await manager.async_switch_operation(device, "close_camera", True)
+
+    assert writer.await_count == 2
+    assert device.switches["close_camera"][PARAM_STATE] is True
+
+
+@pytest.mark.asyncio
 async def test_sleeping_device_retries_close_camera_after_dv1026() -> None:
     device = _sleeping_device()
     manager = ImouHaDeviceManager(MagicMock())

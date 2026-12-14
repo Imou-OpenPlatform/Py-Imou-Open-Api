@@ -4,6 +4,12 @@
 
 All notable changes to this project will be documented in this file.
 
+### [2.0.3]
+
+#### Fixed
+
+- Retry control writes on sleeping battery cameras when the cloud returns `21201`, including the privacy switch (`close_camera`), after the configured wait (#119).
+
 ### [2.0.2]
 
 #### Fixed
@@ -265,6 +271,12 @@ Supersedes the unreleased 1.3.4.1. Nothing was removed from the public API, so t
 ## 中文
 
 本项目的重要变更均记录于此。
+
+### [2.0.3]
+
+#### 修复
+
+- 休眠电池摄像头在云端返回 `21201` 时，控制写入（含隐私开关 `close_camera`）会在配置的等待后重试一次（#119）。
 
 ### [2.0.2]
 

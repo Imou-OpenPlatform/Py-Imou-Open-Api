@@ -10,6 +10,7 @@ from typing import Any
 from .const import (
     ERROR_CODE_DEVICE_OFFLINE,
     ERROR_CODE_DEVICE_SLEEPING,
+    ERROR_CODE_DEVICE_WRITE_ASLEEP,
     PARAM_STATE,
     PARAM_STATUS,
 )
@@ -27,6 +28,7 @@ DORMANT_WRITE_RETRY_ERROR_CODES = frozenset(
     {
         ERROR_CODE_DEVICE_SLEEPING,
         ERROR_CODE_DEVICE_OFFLINE,
+        ERROR_CODE_DEVICE_WRITE_ASLEEP,
         "DV1026",
     }
 )
