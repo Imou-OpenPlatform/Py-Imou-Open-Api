@@ -12,7 +12,9 @@ from urllib.parse import urlparse
 from .alarm_mode import to_friendly as alarm_mode_to_friendly
 from .alarm_mode import to_raw as alarm_mode_to_raw
 from .bulb_light import (
+    BULB_PROP_SCENE,
     BULB_PROP_SWITCH,
+    BULB_SCENE_WRITE_PROPERTY_IDS,
     BULB_V2_PROPERTY_IDS,
     apply_bulb_v2_properties,
     bulb_v2_property_ids_for_device,
@@ -80,7 +82,6 @@ from .device import ImouDevice, ImouDeviceManager, compose_iot_device_id
 from .dormant_retry import (
     DORMANT_WRITE_RETRY_WAIT_SECONDS,
     async_dormant_write_retry,
-    device_is_sleeping,
 )
 from .exceptions import (
     ImouException,
@@ -716,6 +717,21 @@ class ImouHaDeviceManager:
             return frozenset(device.capability_set.properties)
         return None
 
+    @staticmethod
+    def _bulb_v2_allowed_property_ids(
+        device: ImouHaDevice, properties: dict[str, int | str]
+    ) -> frozenset[str]:
+        """Page ids plus scene companions present in this write payload."""
+        supported = ImouHaDeviceManager._supported_v2_property_ids(device)
+        allowed = set(supported) if supported is not None else set(BULB_V2_PROPERTY_IDS)
+        if BULB_PROP_SCENE in properties:
+            allowed.update(
+                property_id
+                for property_id in BULB_SCENE_WRITE_PROPERTY_IDS
+                if property_id in properties
+            )
+        return frozenset(allowed)
+
     def _device_has_v2_state(self, device: ImouHaDevice) -> bool:
         """True when this row has v2 entities, bulb state, or capability metadata."""
         if device.capability_ids is not None or device.capability_set is not None:
@@ -738,15 +754,19 @@ class ImouHaDeviceManager:
         product_id = self._require_product_id(device)
 
         if device.bulb_v2:
-            supported_property_ids = (
-                self._supported_v2_property_ids(device) or frozenset()
+            allowed_property_ids = self._bulb_v2_allowed_property_ids(
+                device, properties
             )
             v2_payload = {
                 property_id: value
                 for property_id, value in properties.items()
-                if property_id in supported_property_ids
+                if property_id in allowed_property_ids
             }
             if not v2_payload:
+                _LOGGER.debug(
+                    "Bulb write for %s dropped all properties after capability filter",
+                    device.device_id,
+                )
                 return
 
             async def _write_v2() -> None:
@@ -1887,7 +1907,7 @@ class ImouHaDeviceManager:
                 return code
         return None
 
-    async def _async_press_ptz_or_service(
+    async def _async_press_ptz_or_service_once(
         self,
         device: ImouHaDevice,
         button_type: str,
@@ -1912,23 +1932,21 @@ class ImouHaDeviceManager:
                     device, button_type, "ptz.aim.relative", duration
                 )
                 return
-            if (
-                service_id == "ptz.aim.step"
-                and code == "DV1026"
-                and device_is_sleeping(device)
-            ):
-                _LOGGER.debug(
-                    "PTZ step for %s failed while asleep (%s); retrying after %ss",
-                    device.device_name,
-                    exc.message,
-                    self._dormant_write_retry_wait_seconds,
-                )
-                await asyncio.sleep(self._dormant_write_retry_wait_seconds)
-                await self._async_press_button_by_v2(
-                    device, button_type, "ptz.aim.step", duration
-                )
-                return
             raise
+
+    async def _async_press_ptz_or_service(
+        self,
+        device: ImouHaDevice,
+        button_type: str,
+        service_id: str,
+        duration: int,
+    ) -> None:
+        async def _press() -> None:
+            await self._async_press_ptz_or_service_once(
+                device, button_type, service_id, duration
+            )
+
+        await self._async_dormant_write_retry(device, _press)
 
     async def async_press_button(
         self, device: ImouHaDevice, button_type: str, duration: int
