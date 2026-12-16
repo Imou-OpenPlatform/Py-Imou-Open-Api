@@ -683,3 +683,36 @@ async def test_close_is_idempotent(client: ImouOpenApiClient) -> None:
     await client.async_close()
 
     assert session.close_count == 1
+
+
+@pytest.mark.asyncio
+async def test_property_get_expected_probe_codes_log_at_debug(
+    client: ImouOpenApiClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    """DV1026/DV1049 on device.property.get are expected probe results, not warnings."""
+    from pyimouapi2.const import API_V2_DEVICE_PROPERTY_GET
+
+    install_session(
+        client,
+        [
+            token_result("tok-probe"),
+            api_result(code="DV1026", msg="unsupported"),
+            api_result(code="DV1049", msg="no storage"),
+            api_result(code="DV1000", msg="unexpected"),
+        ],
+    )
+
+    with caplog.at_level(logging.DEBUG, logger="pyimouapi2"):
+        with pytest.raises(RequestFailedException):
+            await client.async_request_api(API_V2_DEVICE_PROPERTY_GET, {})
+        with pytest.raises(RequestFailedException):
+            await client.async_request_api(API_V2_DEVICE_PROPERTY_GET, {})
+        with pytest.raises(RequestFailedException):
+            await client.async_request_api(API_V2_DEVICE_PROPERTY_GET, {})
+
+    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    debugs = [r.getMessage() for r in caplog.records if r.levelno == logging.DEBUG]
+    assert not any("DV1026" in m or "DV1049" in m for m in warnings)
+    assert any("DV1026" in m for m in debugs)
+    assert any("DV1049" in m for m in debugs)
+    assert any("DV1000" in m for m in warnings)
