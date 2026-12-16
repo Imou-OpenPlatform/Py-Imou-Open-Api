@@ -3,12 +3,12 @@
 from unittest.mock import AsyncMock
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     API_ENDPOINT_LIST_DEVICE_DETAILS,
     API_ENDPOINT_LIST_PRODUCT_DETAIL,
 )
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.product_detail import ProductDetail, parse_product_details
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.product_detail import ProductDetail, parse_product_details
 
 
 def test_parse_product_details_indexes_items() -> None:

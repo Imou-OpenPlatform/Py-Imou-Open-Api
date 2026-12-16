@@ -1,13 +1,13 @@
 """Tests for sensor state normalization."""
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     PARAM_STATE,
     PARAM_STATE_VARIANT,
     STATE_VARIANT_ENUM,
     STATE_VARIANT_NUMERIC,
 )
-from pyimouapi.sensor import apply_sensor_state, normalize_sensor_state
+from pyimouapi2.sensor import apply_sensor_state, normalize_sensor_state
 
 
 @pytest.mark.parametrize(

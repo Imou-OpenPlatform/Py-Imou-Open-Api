@@ -3,12 +3,12 @@
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     PARAM_CHANNEL_ID,
     PARAM_STATE,
     PARAM_STATUS,
 )
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
 
 
 @pytest.mark.asyncio

@@ -1,9 +1,9 @@
-"""Tests for pyimouapi.push Open Platform payload helpers."""
+"""Tests for pyimouapi2.push Open Platform payload helpers."""
 
 from __future__ import annotations
 
 import pytest
-from pyimouapi.push import (
+from pyimouapi2.push import (
     NON_ALARM_MSG_TYPES,
     V2_PROPERTY_REPORT_MSG_TYPE,
     alarm_picture_url,
@@ -23,7 +23,7 @@ from pyimouapi.push import (
     v2_capability_event_permitted,
     v2_property_report_values,
 )
-from pyimouapi.push_dispatch_allowlist import PUSH_DISPATCH_MSG_TYPES_LOWER
+from pyimouapi2.push_dispatch_allowlist import PUSH_DISPATCH_MSG_TYPES_LOWER
 
 
 @pytest.mark.parametrize(

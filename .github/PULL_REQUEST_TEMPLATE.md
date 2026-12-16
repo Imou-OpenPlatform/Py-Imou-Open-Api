@@ -19,7 +19,7 @@ Fixes #
 - [ ] New behavior has tests; bugfixes include regression tests where applicable.
 - [ ] No commented-out dead code.
 - [ ] If the public API changed: describe verification steps below.
-- [ ] If releasing: version bumped in `setup.py`, `pyimouapi/__init__.py`, and `pyproject.toml`; `CHANGELOG.md` updated.
+- [ ] If releasing: version bumped in `setup.py`, `pyimouapi2/__init__.py`, and `pyproject.toml`; `CHANGELOG.md` updated.
 
 ### AI-assisted contributions
 

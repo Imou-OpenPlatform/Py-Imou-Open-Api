@@ -3,7 +3,7 @@
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     API_ENDPOINT_LIST_DEVICE_DETAILS,
     PARAM_COUNT,
     PARAM_DEVICE_ID,
@@ -14,7 +14,7 @@ from pyimouapi.const import (
     PARAM_PAGE,
     PARAM_PAGE_SIZE,
 )
-from pyimouapi.device import ImouDeviceManager, ImouDeviceSummary
+from pyimouapi2.device import ImouDeviceManager, ImouDeviceSummary
 
 
 def _make_device(

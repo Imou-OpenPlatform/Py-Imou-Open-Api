@@ -5,11 +5,11 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pyimouapi.const import PARAM_STATE, PARAM_STATUS, PARAM_V2_TARGET_ID
-from pyimouapi.dormant_retry import async_dormant_write_retry
-from pyimouapi.exceptions import RequestFailedException
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
-from pyimouapi.sensor import apply_sensor_state
+from pyimouapi2.const import PARAM_STATE, PARAM_STATUS, PARAM_V2_TARGET_ID
+from pyimouapi2.dormant_retry import async_dormant_write_retry
+from pyimouapi2.exceptions import RequestFailedException
+from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.sensor import apply_sensor_state
 
 
 def _sleeping_device() -> ImouHaDevice:
@@ -36,8 +36,8 @@ async def test_sleeping_device_retries_close_camera_after_21201() -> None:
     )
 
     with (
-        patch("pyimouapi.dormant_retry.asyncio.sleep", new=AsyncMock()),
-        patch("pyimouapi.ha_device.async_property_set", writer),
+        patch("pyimouapi2.dormant_retry.asyncio.sleep", new=AsyncMock()),
+        patch("pyimouapi2.ha_device.async_property_set", writer),
     ):
         await manager.async_switch_operation(device, "close_camera", True)
 
@@ -59,8 +59,8 @@ async def test_sleeping_device_retries_close_camera_after_dv1026() -> None:
     )
 
     with (
-        patch("pyimouapi.dormant_retry.asyncio.sleep", new=AsyncMock()),
-        patch("pyimouapi.ha_device.async_property_set", writer),
+        patch("pyimouapi2.dormant_retry.asyncio.sleep", new=AsyncMock()),
+        patch("pyimouapi2.ha_device.async_property_set", writer),
     ):
         await manager.async_switch_operation(device, "close_camera", True)
 
@@ -78,8 +78,8 @@ async def test_online_device_does_not_retry() -> None:
     )
 
     with (
-        patch("pyimouapi.dormant_retry.asyncio.sleep", new=AsyncMock()) as sleep,
-        patch("pyimouapi.ha_device.async_property_set", writer),
+        patch("pyimouapi2.dormant_retry.asyncio.sleep", new=AsyncMock()) as sleep,
+        patch("pyimouapi2.ha_device.async_property_set", writer),
         pytest.raises(RequestFailedException),
     ):
         await manager.async_switch_operation(device, "close_camera", True)
@@ -95,8 +95,8 @@ async def test_sleeping_device_no_retry_on_unrelated_error() -> None:
     writer = AsyncMock(side_effect=RequestFailedException("other", api_code="OP9999"))
 
     with (
-        patch("pyimouapi.dormant_retry.asyncio.sleep", new=AsyncMock()) as sleep,
-        patch("pyimouapi.ha_device.async_property_set", writer),
+        patch("pyimouapi2.dormant_retry.asyncio.sleep", new=AsyncMock()) as sleep,
+        patch("pyimouapi2.ha_device.async_property_set", writer),
         pytest.raises(RequestFailedException),
     ):
         await manager.async_switch_operation(device, "close_camera", True)
@@ -116,7 +116,7 @@ async def test_custom_wait_seconds() -> None:
             raise RequestFailedException("sleeping", api_code="DV1030")
         calls.append(2)
 
-    with patch("pyimouapi.dormant_retry.asyncio.sleep", new=AsyncMock()) as sleep:
+    with patch("pyimouapi2.dormant_retry.asyncio.sleep", new=AsyncMock()) as sleep:
         await async_dormant_write_retry(device, _fail_then_ok, wait_seconds=25)
 
     sleep.assert_awaited_once_with(25)
@@ -135,8 +135,8 @@ async def test_manager_uses_configured_wait_seconds() -> None:
     )
 
     with (
-        patch("pyimouapi.dormant_retry.asyncio.sleep", new=AsyncMock()) as sleep,
-        patch("pyimouapi.ha_device.async_property_set", writer),
+        patch("pyimouapi2.dormant_retry.asyncio.sleep", new=AsyncMock()) as sleep,
+        patch("pyimouapi2.ha_device.async_property_set", writer),
     ):
         await manager.async_switch_operation(device, "close_camera", True)
 

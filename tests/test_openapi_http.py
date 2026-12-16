@@ -7,7 +7,7 @@ from collections.abc import Generator
 from typing import Any
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     API_ENDPOINT_ACCESS_TOKEN,
     ERROR_CODE_INVALID_APP,
     ERROR_CODE_INVALID_SIGN,
@@ -16,12 +16,12 @@ from pyimouapi.const import (
     ERROR_CODE_SUCCESS,
     ERROR_CODE_TOKEN_OVERDUE,
 )
-from pyimouapi.exceptions import (
+from pyimouapi2.exceptions import (
     ConnectFailedException,
     InvalidAppIdOrSecretException,
     RequestFailedException,
 )
-from pyimouapi.openapi import (
+from pyimouapi2.openapi import (
     CLIENT_TYPE_HEADER,
     CONNECTION_LIMIT,
     DOWNLOAD_MAX_BYTES,
@@ -446,7 +446,7 @@ async def test_transport_error_raises_connect_failed(
     install_session(client, [OSError("no route to host")])
 
     with (
-        caplog.at_level(logging.WARNING, logger="pyimouapi"),
+        caplog.at_level(logging.WARNING, logger="pyimouapi2"),
         pytest.raises(ConnectFailedException, match="OSError"),
     ):
         await client.async_get_token()
@@ -465,7 +465,7 @@ async def test_timeout_names_timeout_error_in_message_and_log(
     install_session(client, [TimeoutError()])
 
     with (
-        caplog.at_level(logging.WARNING, logger="pyimouapi"),
+        caplog.at_level(logging.WARNING, logger="pyimouapi2"),
         pytest.raises(ConnectFailedException, match="TimeoutError") as caught,
     ):
         await client.async_get_token()
@@ -661,7 +661,7 @@ async def test_debug_log_keeps_credentials_out(
     """
     install_session(client, [token_result("tok-secret"), api_result(data={"ok": True})])
 
-    with caplog.at_level(logging.DEBUG, logger="pyimouapi"):
+    with caplog.at_level(logging.DEBUG, logger="pyimouapi2"):
         await client.async_request_api(ENDPOINT, {})
 
     assert "tok-secret" not in caplog.text

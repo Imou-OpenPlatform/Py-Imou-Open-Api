@@ -8,7 +8,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-import pyimouapi
+import pyimouapi2
 
 ROOT = Path(__file__).parent.parent
 
@@ -25,7 +25,7 @@ def test_version_is_declared_consistently() -> None:
     pyproject = declared_version(ROOT / "pyproject.toml", r'^version = "([^"]+)"')
     setup_py = declared_version(ROOT / "setup.py", r'version="([^"]+)"')
 
-    assert pyimouapi.__version__ == pyproject == setup_py
+    assert pyimouapi2.__version__ == pyproject == setup_py
 
 
 def test_runtime_dependencies_match_between_pyproject_and_setup_py() -> None:
@@ -41,13 +41,13 @@ def test_runtime_dependencies_match_between_pyproject_and_setup_py() -> None:
 
 
 def test_push_dispatch_allowlist_is_packaged() -> None:
-    module = importlib.import_module("pyimouapi.push_dispatch_allowlist")
+    module = importlib.import_module("pyimouapi2.push_dispatch_allowlist")
     assert "iotproperty" in module.PUSH_DISPATCH_MSG_TYPES_LOWER
 
 
 def test_push_dispatch_allowlist_in_wheel_and_sdist() -> None:
     """Built artifacts must ship the allowlist module, not only the source tree."""
-    module_suffix = "pyimouapi/push_dispatch_allowlist.py"
+    module_suffix = "pyimouapi2/push_dispatch_allowlist.py"
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
         subprocess.run(
@@ -71,7 +71,7 @@ def test_push_dispatch_allowlist_in_wheel_and_sdist() -> None:
 
 def test_py_typed_marker_is_present() -> None:
     """Without the marker, PEP 561 tells consumers to ignore our annotations."""
-    assert (ROOT / "pyimouapi" / "py.typed").is_file()
+    assert (ROOT / "pyimouapi2" / "py.typed").is_file()
 
 
 def test_py_typed_is_declared_as_package_data() -> None:
@@ -79,5 +79,5 @@ def test_py_typed_is_declared_as_package_data() -> None:
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     setup_py = (ROOT / "setup.py").read_text(encoding="utf-8")
 
-    assert 'pyimouapi = ["py.typed", "data/*.yaml"]' in pyproject
-    assert '"pyimouapi": ["py.typed", "data/*.yaml"]' in setup_py
+    assert 'pyimouapi2 = ["py.typed", "data/*.yaml"]' in pyproject
+    assert '"pyimouapi2": ["py.typed", "data/*.yaml"]' in setup_py

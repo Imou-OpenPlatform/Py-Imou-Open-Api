@@ -1,4 +1,4 @@
-# Contributing to pyimouapi
+# Contributing to pyimouapi2
 
 Thank you for contributing to the Imou Open Platform Python SDK. This guide explains how to set up your environment, run checks locally, and open a pull request.
 
@@ -39,7 +39,7 @@ This repo is maintained by one person. Keep the branch graph simple.
 
 ## Development workflow
 
-1. Make your changes under `pyimouapi/` and/or `tests/`.
+1. Make your changes under `pyimouapi2/` and/or `tests/`.
 2. Format and lint:
 
    ```bash
@@ -68,7 +68,7 @@ External contributors may use a short-lived branch **on their fork** (`fix/…`,
 
 - Python code is formatted and linted with [Ruff](https://docs.astral.sh/ruff/).
 - Preserve backward compatibility for public APIs consumed by [Imou-Home-Assistant](https://github.com/Imou-OpenPlatform/Imou-Home-Assistant) unless explicitly scoped.
-- Keep version strings aligned across `setup.py`, `pyimouapi/__init__.py`, and `pyproject.toml` when releasing.
+- Keep version strings aligned across `setup.py`, `pyimouapi2/__init__.py`, and `pyproject.toml` when releasing.
 
 ## Dependency upgrades
 
@@ -86,7 +86,7 @@ External contributors may use a short-lived branch **on their fork** (`fix/…`,
 1. Bump in `pyproject.toml` `[project].dependencies`.
 2. `uv lock`
 3. Run `script/lint-check` and `script/test`; add tests if public API changes.
-4. Commit on `dev` or open a PR into `dev`. When releasing, bump `setup.py`, `pyimouapi/__init__.py`, and `pyproject.toml` together.
+4. Commit on `dev` or open a PR into `dev`. When releasing, bump `setup.py`, `pyimouapi2/__init__.py`, and `pyproject.toml` together.
 
 ## Testing
 
@@ -122,14 +122,14 @@ External contributors may use a short-lived branch **on their fork** (`fix/…`,
 
 ## Release process (maintainers)
 
-1. On `dev`, update `CHANGELOG.md` and bump version in `setup.py`, `pyimouapi/__init__.py`, and `pyproject.toml`.
+1. On `dev`, update `CHANGELOG.md` and bump version in `setup.py`, `pyimouapi2/__init__.py`, and `pyproject.toml`.
 2. Open a PR **`dev` → `main`** (this is the only time work should land on `main`).
 3. After merge, tag on `main`: `git tag 1.2.8 && git push origin 1.2.8` (or `v1.2.8`)
 4. The publish workflow uploads the package to PyPI.
 
 ## Imou-Home-Assistant integration
 
-When a release affects Home Assistant behavior, bump the `pyimouapi` pin in [Imou-Home-Assistant](https://github.com/Imou-OpenPlatform/Imou-Home-Assistant) on **that repo's `dev` branch** (`manifest.json` and `pyproject.toml`). Do not open a topic branch there either.
+When a release affects Home Assistant behavior, bump the `pyimouapi2` pin in [Imou-Home-Assistant](https://github.com/Imou-OpenPlatform/Imou-Home-Assistant) on **that repo's `dev` branch** (`manifest.json` and `pyproject.toml`). Do not open a topic branch there either.
 
 ## Branch protection (maintainers)
 
@@ -149,5 +149,5 @@ See `.github/BRANCH_PROTECTION.md` for step-by-step instructions.
 2. **提交前**：`script/lint` + `script/test` 必须通过。
 3. **开发分支**：`dev`（不要在本仓库开 feat/fix 分支）。**PR**：日常合入 `dev`；发版才从 `dev` 合到 `main`。使用仓库 PR 模板填写说明。
 4. **发版**：维护者自行 bump 版本、更新 CHANGELOG、打 tag；PyPI 由 `publish.yml` 发布。
-5. **HA 集成**：API 行为变更后，在 Imou-Home-Assistant 的 `dev` 上 bump `pyimouapi`，不要另开特性分支。
-6. **依赖升级**：仅 GitHub Actions 由 Dependabot 自动提 PR；Python 依赖手动升级。发版时须同步 bump `setup.py`、`pyimouapi/__init__.py`、`pyproject.toml`。
+5. **HA 集成**：API 行为变更后，在 Imou-Home-Assistant 的 `dev` 上 bump `pyimouapi2`，不要另开特性分支。
+6. **依赖升级**：仅 GitHub Actions 由 Dependabot 自动提 PR；Python 依赖手动升级。发版时须同步 bump `setup.py`、`pyimouapi2/__init__.py`、`pyproject.toml`。

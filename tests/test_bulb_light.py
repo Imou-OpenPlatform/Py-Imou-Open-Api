@@ -3,7 +3,7 @@
 from unittest.mock import MagicMock
 
 import pytest
-from pyimouapi.bulb_light import (
+from pyimouapi2.bulb_light import (
     BULB_PROP_BRIGHTNESS,
     BULB_PROP_COLOR_TEMP,
     BULB_PROP_HUE,
@@ -24,7 +24,7 @@ from pyimouapi.bulb_light import (
     properties_for_turn_on,
     scene_effect_name,
 )
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
 
 
 def _device() -> ImouHaDevice:

@@ -2,7 +2,7 @@
 * @Imou-OpenPlatform
 
 # Library code
-/pyimouapi/ @Imou-OpenPlatform
+/pyimouapi2/ @Imou-OpenPlatform
 
 # CI and governance
 /.github/ @Imou-OpenPlatform

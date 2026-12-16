@@ -1,9 +1,9 @@
 """V2 capability list ∩ map entity registration."""
 
 import pytest
-from pyimouapi.capability.catalog import CapabilitySet, PropertyCapability
-from pyimouapi.capability.setup import configure_imou_ha_device_from_capability
-from pyimouapi.const import (
+from pyimouapi2.capability.catalog import CapabilitySet, PropertyCapability
+from pyimouapi2.capability.setup import configure_imou_ha_device_from_capability
+from pyimouapi2.const import (
     PARAM_BATTERY,
     PARAM_COLLECTION_POINT,
     PARAM_RESTART_DEVICE,
@@ -14,7 +14,7 @@ from pyimouapi.const import (
     PARAM_V2_TARGET_ID,
     PARAM_V2_WRITE_TARGET_ID,
 )
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 
 
 def _motion_cap() -> CapabilitySet:
@@ -149,8 +149,8 @@ def test_v2_gate_registers_wide_dynamic_select() -> None:
 
 
 def test_v2_wide_dynamic_enum_uses_friendly_option_keys() -> None:
-    from pyimouapi.capability.catalog import EnumOption, PropertyCapability
-    from pyimouapi.const import (
+    from pyimouapi2.capability.catalog import EnumOption, PropertyCapability
+    from pyimouapi2.const import (
         PARAM_CURRENT_OPTION,
         PARAM_OPTIONS,
         PARAM_V2_RAW_BY_OPTION,
@@ -186,8 +186,8 @@ def test_v2_wide_dynamic_enum_uses_friendly_option_keys() -> None:
 
 def test_v2_numeric_volume_keeps_level_numbers() -> None:
     """A 1-5 level must not turn 1 and 2 into Medium and High."""
-    from pyimouapi.capability.catalog import EnumOption
-    from pyimouapi.const import (
+    from pyimouapi2.capability.catalog import EnumOption
+    from pyimouapi2.const import (
         PARAM_CURRENT_OPTION,
         PARAM_OPTIONS,
         PARAM_V2_RAW_BY_OPTION,
@@ -220,8 +220,8 @@ def test_v2_numeric_volume_keeps_level_numbers() -> None:
 
 
 def test_v2_named_volume_keeps_mute_low_medium_high() -> None:
-    from pyimouapi.capability.catalog import EnumOption
-    from pyimouapi.const import PARAM_OPTIONS
+    from pyimouapi2.capability.catalog import EnumOption
+    from pyimouapi2.const import PARAM_OPTIONS
 
     device = ImouHaDevice("IPC1", "Cam", "Imou", "IPC", "1.0")
     device.set_channel_id("0")

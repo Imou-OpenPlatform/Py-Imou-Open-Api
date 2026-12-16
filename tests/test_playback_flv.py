@@ -1,6 +1,6 @@
 """createDeviceFlvLive parsing."""
 
-from pyimouapi.playback.flv import is_flv_playback_url, parse_record_flv_urls
+from pyimouapi2.playback.flv import is_flv_playback_url, parse_record_flv_urls
 
 
 def test_is_flv_playback_url() -> None:

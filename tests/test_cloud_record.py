@@ -1,6 +1,6 @@
 """Cloud recording parser tests."""
 
-from pyimouapi.cloud_record import (
+from pyimouapi2.cloud_record import (
     parse_cloud_record_bitmap_days,
     parse_cloud_records_data,
 )

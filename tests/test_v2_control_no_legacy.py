@@ -1,9 +1,9 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pyimouapi.const import PARAM_STATE, PARAM_V2_TARGET_ID
-from pyimouapi.exceptions import RequestFailedException
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.const import PARAM_STATE, PARAM_V2_TARGET_ID
+from pyimouapi2.exceptions import RequestFailedException
+from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
 
 
 def _manager() -> tuple[ImouHaDeviceManager, MagicMock]:
@@ -41,7 +41,7 @@ async def test_ptz_without_service_is_rejected() -> None:
 async def test_reboot_posts_named_v2_endpoint() -> None:
     client = MagicMock()
     client.async_request_api = AsyncMock(return_value={})
-    from pyimouapi.device import ImouDeviceManager
+    from pyimouapi2.device import ImouDeviceManager
 
     devices = ImouDeviceManager(client)
     await devices.async_restart_device("SN1", "PID1")
@@ -58,7 +58,7 @@ async def test_reboot_button_does_not_use_service_invoke() -> None:
     device = ImouHaDevice("SN1", "Cam", "Imou", "IPC", "1.0")
     device.set_product_id("PID1")
     device.buttons["restart_device"] = {PARAM_V2_TARGET_ID: "device.reboot.execute"}
-    with patch("pyimouapi.ha_device.async_service_invoke", AsyncMock()) as invoke:
+    with patch("pyimouapi2.ha_device.async_service_invoke", AsyncMock()) as invoke:
         await manager.async_press_button(device, "restart_device", 0)
     invoke.assert_not_called()
     delegate.async_restart_device.assert_awaited_once_with("SN1", "PID1")
@@ -66,7 +66,7 @@ async def test_reboot_button_does_not_use_service_invoke() -> None:
 
 @pytest.mark.asyncio
 async def test_missing_storage_property_keeps_the_previous_percent() -> None:
-    from pyimouapi.capability.catalog import CapabilitySet, PropertyCapability
+    from pyimouapi2.capability.catalog import CapabilitySet, PropertyCapability
 
     manager, delegate = _manager()
     device = ImouHaDevice("SN1", "Cam", "Imou", "IPC", "1.0")
@@ -98,6 +98,6 @@ async def test_missing_storage_property_keeps_the_previous_percent() -> None:
             }
         ]
     )
-    with patch("pyimouapi.ha_device.async_property_get", AsyncMock(return_value={})):
+    with patch("pyimouapi2.ha_device.async_property_get", AsyncMock(return_value={})):
         await manager.async_update_devices_status([device])
     assert device.sensors["storage_used"][PARAM_STATE] == 40

@@ -5,11 +5,11 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pyimouapi.capability.catalog import CapabilitySet
-from pyimouapi.const import PARAM_MOTION_DETECT, PARAM_V2_TARGET_ID
-from pyimouapi.device import ImouChannel, ImouDevice, ImouDeviceManager
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import ImouHaDeviceManager
+from pyimouapi2.capability.catalog import CapabilitySet
+from pyimouapi2.const import PARAM_MOTION_DETECT, PARAM_V2_TARGET_ID
+from pyimouapi2.device import ImouChannel, ImouDevice, ImouDeviceManager
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import ImouHaDeviceManager
 
 
 def _iot_channel_device() -> ImouDevice:
@@ -48,7 +48,7 @@ async def test_device_listing_does_not_fetch_iot_detail_by_default() -> None:
 
 @pytest.mark.asyncio
 async def test_iot_device_registers_from_capability_list() -> None:
-    from pyimouapi.capability.catalog import PropertyCapability
+    from pyimouapi2.capability.catalog import PropertyCapability
 
     cap = CapabilitySet(
         properties={
@@ -67,7 +67,7 @@ async def test_iot_device_registers_from_capability_list() -> None:
     delegate.async_get_devices = AsyncMock(return_value=[_iot_channel_device()])
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_capability_list",
+        "pyimouapi2.ha_device.async_capability_list",
         AsyncMock(return_value=cap),
     ):
         devices = await manager.async_get_devices()
@@ -83,7 +83,7 @@ async def test_iot_device_registers_page_ids_when_capability_list_fails() -> Non
     delegate.async_get_devices = AsyncMock(return_value=[device])
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_capability_list",
+        "pyimouapi2.ha_device.async_capability_list",
         AsyncMock(side_effect=ImouException("list down")),
     ):
         devices = await manager.async_get_devices()
@@ -94,7 +94,7 @@ async def test_iot_device_registers_page_ids_when_capability_list_fails() -> Non
 
 @pytest.mark.asyncio
 async def test_paas_channel_registers_entities_from_capability_only() -> None:
-    from pyimouapi.capability.catalog import PropertyCapability
+    from pyimouapi2.capability.catalog import PropertyCapability
 
     cap = CapabilitySet(
         properties={
@@ -118,7 +118,7 @@ async def test_paas_channel_registers_entities_from_capability_only() -> None:
     delegate.async_get_devices = AsyncMock(return_value=[device])
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_capability_list",
+        "pyimouapi2.ha_device.async_capability_list",
         AsyncMock(return_value=cap),
     ):
         devices = await manager.async_get_devices()
@@ -139,7 +139,7 @@ async def test_paas_skips_ability_fallback_when_capability_list_missing() -> Non
     delegate.async_get_devices = AsyncMock(return_value=[device])
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_capability_list",
+        "pyimouapi2.ha_device.async_capability_list",
         AsyncMock(side_effect=ImouException("unavailable")),
     ):
         devices = await manager.async_get_devices()
@@ -150,7 +150,7 @@ async def test_paas_skips_ability_fallback_when_capability_list_missing() -> Non
 @pytest.mark.asyncio
 async def test_capability_list_is_not_repeated_for_a_known_channel() -> None:
     """Discovery after the first list reuses the stored capability set."""
-    from pyimouapi.capability.catalog import PropertyCapability
+    from pyimouapi2.capability.catalog import PropertyCapability
 
     cap = CapabilitySet(
         properties={
@@ -171,7 +171,7 @@ async def test_capability_list_is_not_repeated_for_a_known_channel() -> None:
     delegate.async_get_devices = AsyncMock(return_value=[device])
     manager = ImouHaDeviceManager(delegate)
     listed = AsyncMock(return_value=cap)
-    with patch("pyimouapi.ha_device.async_capability_list", listed):
+    with patch("pyimouapi2.ha_device.async_capability_list", listed):
         first = await manager.async_get_devices()
         second = await manager.async_get_devices()
     listed.assert_awaited_once()
@@ -190,7 +190,7 @@ async def test_empty_capability_list_is_cached_and_registers_nothing() -> None:
     delegate.async_get_devices = AsyncMock(return_value=[device])
     manager = ImouHaDeviceManager(delegate)
     listed = AsyncMock(return_value=empty)
-    with patch("pyimouapi.ha_device.async_capability_list", listed):
+    with patch("pyimouapi2.ha_device.async_capability_list", listed):
         first = await manager.async_get_devices()
         second = await manager.async_get_devices()
     listed.assert_awaited_once()
@@ -201,7 +201,7 @@ async def test_empty_capability_list_is_cached_and_registers_nothing() -> None:
 
 @pytest.mark.asyncio
 async def test_failed_capability_list_is_retried() -> None:
-    from pyimouapi.exceptions import RequestFailedException
+    from pyimouapi2.exceptions import RequestFailedException
 
     device = ImouDevice("CAM1", "Cam", "1", "Imou", "IPC")
     device.set_channels([ImouChannel("0", "Main", "1", "")])
@@ -209,7 +209,7 @@ async def test_failed_capability_list_is_retried() -> None:
     delegate.async_get_devices = AsyncMock(return_value=[device])
     manager = ImouHaDeviceManager(delegate)
     listed = AsyncMock(side_effect=RequestFailedException("temporary"))
-    with patch("pyimouapi.ha_device.async_capability_list", listed):
+    with patch("pyimouapi2.ha_device.async_capability_list", listed):
         await manager.async_get_devices()
         await manager.async_get_devices()
     assert listed.await_count == 2
@@ -231,7 +231,7 @@ async def test_unselected_device_does_not_request_capability_list() -> None:
             events=frozenset(),
         )
     )
-    with patch("pyimouapi.ha_device.async_capability_list", listed):
+    with patch("pyimouapi2.ha_device.async_capability_list", listed):
         devices = await manager.async_get_devices(configure_device_ids={"KEEP"})
     assert {item.device_id for item in devices} == {"KEEP", "SKIP"}
     assert listed.await_count == 1
@@ -251,7 +251,7 @@ async def test_ipc_channel_zero_registers_device_reboot_id() -> None:
     manager = ImouHaDeviceManager(delegate)
     empty = CapabilitySet(properties={}, services=frozenset(), events=frozenset())
     with patch(
-        "pyimouapi.ha_device.async_capability_list", AsyncMock(return_value=empty)
+        "pyimouapi2.ha_device.async_capability_list", AsyncMock(return_value=empty)
     ):
         devices = await manager.async_get_devices()
     assert "restart_device" in devices[0].buttons
@@ -270,7 +270,7 @@ async def test_nvr_channel_zero_does_not_register_device_reboot_id() -> None:
     manager = ImouHaDeviceManager(delegate)
     empty = CapabilitySet(properties={}, services=frozenset(), events=frozenset())
     with patch(
-        "pyimouapi.ha_device.async_capability_list", AsyncMock(return_value=empty)
+        "pyimouapi2.ha_device.async_capability_list", AsyncMock(return_value=empty)
     ):
         devices = await manager.async_get_devices()
     assert "restart_device" not in devices[0].buttons
@@ -279,7 +279,7 @@ async def test_nvr_channel_zero_does_not_register_device_reboot_id() -> None:
 
 @pytest.mark.asyncio
 async def test_capability_list_alone_does_not_register_entities() -> None:
-    from pyimouapi.capability.catalog import PropertyCapability
+    from pyimouapi2.capability.catalog import PropertyCapability
 
     cap = CapabilitySet(
         properties={
@@ -302,7 +302,7 @@ async def test_capability_list_alone_does_not_register_entities() -> None:
     delegate.async_get_devices = AsyncMock(return_value=[device])
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_capability_list", AsyncMock(return_value=cap)
+        "pyimouapi2.ha_device.async_capability_list", AsyncMock(return_value=cap)
     ):
         devices = await manager.async_get_devices()
     assert "motion_detect" not in devices[0].switches

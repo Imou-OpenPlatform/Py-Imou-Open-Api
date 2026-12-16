@@ -4,8 +4,8 @@ import logging
 from unittest.mock import AsyncMock
 
 import pytest
-from pyimouapi.cloud_record import RECORD_QUERY_PAGE_SIZE
-from pyimouapi.device import ImouDeviceManager
+from pyimouapi2.cloud_record import RECORD_QUERY_PAGE_SIZE
+from pyimouapi2.device import ImouDeviceManager
 
 
 def _record(
@@ -112,7 +112,7 @@ async def test_list_cloud_record_segments_stops_when_cursor_does_not_advance(
     ]
     manager.async_query_cloud_records = AsyncMock(return_value={"records": page})
 
-    with caplog.at_level(logging.WARNING, logger="pyimouapi.device"):
+    with caplog.at_level(logging.WARNING, logger="pyimouapi2.device"):
         await manager.async_list_cloud_record_segments(
             "did",
             "0",
@@ -135,7 +135,7 @@ async def test_list_cloud_record_segments_stops_on_malformed_page_times(
     ]
     manager.async_query_cloud_records = AsyncMock(return_value={"records": page})
 
-    with caplog.at_level(logging.WARNING, logger="pyimouapi.device"):
+    with caplog.at_level(logging.WARNING, logger="pyimouapi2.device"):
         segments = await manager.async_list_cloud_record_segments(
             "did",
             "0",
@@ -163,7 +163,7 @@ async def test_list_cloud_record_segments_stops_on_offset_only_page_times(
     ]
     manager.async_query_cloud_records = AsyncMock(return_value={"records": page})
 
-    with caplog.at_level(logging.WARNING, logger="pyimouapi.device"):
+    with caplog.at_level(logging.WARNING, logger="pyimouapi2.device"):
         segments = await manager.async_list_cloud_record_segments(
             "did",
             "0",

@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report something broken in pyimouapi
+about: Report something broken in pyimouapi2
 title: "[Bug] "
 labels: bug
 ---
@@ -15,7 +15,7 @@ labels: bug
 
 - **Region:** China / International
 - **Python version:**
-- **pyimouapi version:**
+- **pyimouapi2 version:**
 - **AppId:**
 - **Device SN:**
 

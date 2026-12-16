@@ -3,15 +3,15 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pyimouapi.bulb_light import empty_bulb_state
-from pyimouapi.capability.catalog import CapabilitySet, PropertyCapability
-from pyimouapi.const import (
+from pyimouapi2.bulb_light import empty_bulb_state
+from pyimouapi2.capability.catalog import CapabilitySet, PropertyCapability
+from pyimouapi2.const import (
     PARAM_STATE,
     PARAM_STATUS,
     PARAM_V2_OUTPUT_FIELD,
     PARAM_V2_TARGET_ID,
 )
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
 
 
 def _online_device() -> ImouHaDevice:
@@ -58,7 +58,7 @@ async def test_update_device_status_calls_detail_info_once():
 
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value={target: 0}),
     ):
         await manager.async_update_device_status(device)
@@ -80,7 +80,7 @@ async def test_update_devices_status_skips_detail_for_listed_ids() -> None:
 
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(),
     ) as prop_get:
         fetched = await manager.async_update_devices_status(
@@ -110,11 +110,11 @@ async def test_skip_iot_properties_still_polls_service_sensors() -> None:
 
     with (
         patch(
-            "pyimouapi.ha_device.async_property_get",
+            "pyimouapi2.ha_device.async_property_get",
             AsyncMock(),
         ) as prop_get,
         patch(
-            "pyimouapi.ha_device.async_service_invoke",
+            "pyimouapi2.ha_device.async_service_invoke",
             AsyncMock(return_value={"outputData": {"power": 12.5}}),
         ) as service_invoke,
     ):
@@ -156,7 +156,7 @@ async def test_skip_iot_properties_also_skips_bulb_property_reads() -> None:
     manager = ImouHaDeviceManager(delegate)
 
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(),
     ) as prop_get:
         fetched = await manager.async_update_devices_status(
@@ -180,7 +180,7 @@ async def test_listed_skip_still_reads_a_device_without_product_id() -> None:
     )
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value={"control.outlet.enabled": 0}),
     ) as prop_get:
         await manager.async_update_devices_status(
@@ -204,7 +204,7 @@ async def test_update_devices_status_returns_fetched_physical_id() -> None:
 
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value={target: 1}),
     ):
         fetched = await manager.async_update_devices_status([device])
@@ -226,7 +226,7 @@ async def test_failed_v2_property_snapshot_is_retried() -> None:
     manager = ImouHaDeviceManager(delegate)
 
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(side_effect=[RuntimeError("property down"), {target: 1}]),
     ) as property_get:
         first = await manager.async_update_devices_status([device])
@@ -256,11 +256,11 @@ async def test_partial_v2_snapshot_is_not_reported_complete() -> None:
 
     with (
         patch(
-            "pyimouapi.ha_device.async_property_get",
+            "pyimouapi2.ha_device.async_property_get",
             AsyncMock(return_value={target: 1}),
         ),
         patch(
-            "pyimouapi.ha_device.async_service_invoke",
+            "pyimouapi2.ha_device.async_service_invoke",
             AsyncMock(side_effect=RuntimeError("service down")),
         ),
     ):

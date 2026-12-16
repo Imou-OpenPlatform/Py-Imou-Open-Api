@@ -4,8 +4,8 @@ import logging
 from unittest.mock import AsyncMock
 
 import pytest
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.local_record import (
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.local_record import (
     async_local_record_list,
     coerce_local_playback_times,
     day_time_window,
@@ -178,7 +178,7 @@ async def test_list_local_record_segments_stops_when_cursor_does_not_advance(
         return_value={"outputData": {"records": page}}
     )
 
-    with caplog.at_level(logging.WARNING, logger="pyimouapi.device"):
+    with caplog.at_level(logging.WARNING, logger="pyimouapi2.device"):
         segments = await manager.async_list_local_record_segments(
             "did",
             "0",
@@ -209,7 +209,7 @@ async def test_list_local_record_segments_stops_on_malformed_full_page(
         return_value={"outputData": {"records": page}}
     )
 
-    with caplog.at_level(logging.WARNING, logger="pyimouapi.device"):
+    with caplog.at_level(logging.WARNING, logger="pyimouapi2.device"):
         segments = await manager.async_list_local_record_segments(
             "did",
             "0",
@@ -243,7 +243,7 @@ async def test_list_local_record_segments_has_window_based_page_limit(
         side_effect=[{"outputData": {"records": page}} for page in pages]
     )
 
-    with caplog.at_level(logging.WARNING, logger="pyimouapi.device"):
+    with caplog.at_level(logging.WARNING, logger="pyimouapi2.device"):
         await manager.async_list_local_record_segments(
             "did",
             "0",

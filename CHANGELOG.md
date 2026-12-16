@@ -6,6 +6,10 @@ All notable changes to this project will be documented in this file.
 
 ### [2.0.3]
 
+#### Changed
+
+- Publish the 2.x library under the standalone PyPI distribution and import package name **`pyimouapi2`** so it installs cleanly alongside `pyimouapi` 1.4.x (pinned by Home Assistant Core's built-in `imou` integration) without package or module collisions (#117, #121, #125).
+
 #### Fixed
 
 - Retry control writes on sleeping battery cameras when the cloud returns `21201`, including the privacy switch (`close_camera`), after the configured wait (#119).
@@ -273,6 +277,10 @@ Supersedes the unreleased 1.3.4.1. Nothing was removed from the public API, so t
 本项目的重要变更均记录于此。
 
 ### [2.0.3]
+
+#### 变更
+
+- 2.x 库独立发布为 **`pyimouapi2`**（PyPI 包名与 Python import 包名同步独立），与 Home Assistant Core 内置 `imou` 集成钉住的 `pyimouapi` 1.4.x 彻底隔离，不再在同环境中发生版本覆盖或导入冲突（#117、#121、#125）。
 
 #### 修复
 

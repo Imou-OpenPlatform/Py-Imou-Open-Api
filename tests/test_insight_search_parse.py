@@ -1,6 +1,6 @@
 """searchAiAlarmMessageByPage response parsing."""
 
-from pyimouapi.insight.search import parse_search_ai_alarms
+from pyimouapi2.insight.search import parse_search_ai_alarms
 
 
 def test_parse_keeps_type_copy_and_pictures() -> None:

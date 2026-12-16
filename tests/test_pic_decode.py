@@ -6,8 +6,8 @@ from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyimouapi.ha_device import ImouHaDeviceManager
-from pyimouapi.pic_decode import (
+from pyimouapi2.ha_device import ImouHaDeviceManager
+from pyimouapi2.pic_decode import (
     LCOpenPicDecoder,
     PicDecodeError,
     is_tcm_ability,
@@ -36,7 +36,7 @@ def test_build_device_copies_device_ability() -> None:
 @pytest.mark.asyncio
 async def test_ha_get_devices_copies_channel_ability() -> None:
     """PaaS channel abilities (CallAbility, MobileDetect, …) must reach HA devices."""
-    from pyimouapi.device import ImouChannel
+    from pyimouapi2.device import ImouChannel
 
     src = MagicMock()
     src.device_id = "SN1"

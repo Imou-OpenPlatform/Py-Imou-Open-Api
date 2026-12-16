@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from pyimouapi.bulb_light import BULB_V2_PROPERTY_IDS
-from pyimouapi.capability.binding import (
+from pyimouapi2.bulb_light import BULB_V2_PROPERTY_IDS
+from pyimouapi2.capability.binding import (
     TargetBinding,
     binding_supported,
     bulb_gate_satisfied,
 )
-from pyimouapi.capability.catalog import CapabilitySet
-from pyimouapi.capability.setup import configure_imou_ha_device_from_capability
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.capability.catalog import CapabilitySet
+from pyimouapi2.capability.setup import configure_imou_ha_device_from_capability
+from pyimouapi2.ha_device import ImouHaDevice
 
 
 def _bulb_binding() -> TargetBinding:

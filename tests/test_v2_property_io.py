@@ -3,8 +3,8 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pyimouapi.capability.catalog import CapabilitySet, PropertyCapability
-from pyimouapi.const import (
+from pyimouapi2.capability.catalog import CapabilitySet, PropertyCapability
+from pyimouapi2.const import (
     PARAM_CURRENT_OPTION,
     PARAM_STATE,
     PARAM_STATE_VARIANT,
@@ -15,10 +15,10 @@ from pyimouapi.const import (
     STATE_VARIANT_ENUM,
     STATE_VARIANT_NUMERIC,
 )
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
-from pyimouapi.openapi import ImouOpenApiClient
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.openapi import ImouOpenApiClient
 
 
 @pytest.fixture
@@ -51,7 +51,7 @@ def _property_capability_set(*target_ids: str) -> CapabilitySet:
 
 def test_storage_sensor_starts_without_a_fake_zero() -> None:
     """A missing read must not look like 0% used."""
-    from pyimouapi.capability.setup import configure_imou_ha_device_from_capability
+    from pyimouapi2.capability.setup import configure_imou_ha_device_from_capability
 
     device = ImouHaDevice("NVR1", "Nvr", "Imou", "NVR", "1.0")
     device.set_channel_id("0")
@@ -96,7 +96,7 @@ async def test_storage_read_omits_channel_when_map_says_device(
         )
     )
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.return_value = {
             "storage.local.capacity": [
@@ -163,7 +163,7 @@ async def test_property_poll_applies_when_channel_batch_returns_dv1026(
         raise ImouException("unsupported", api_code="DV1026")
 
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.side_effect = _fake_get
         await ha_manager._async_update_v2_property_entities(device)
@@ -217,7 +217,7 @@ async def test_property_read_denylist_skips_unsupported_ids_on_later_polls(
         raise ImouException("unsupported", api_code="DV1026")
 
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.side_effect = _fake_get
         await ha_manager._async_update_v2_property_entities(device)
@@ -270,7 +270,7 @@ async def test_property_get_splits_batches_on_dv1026(
         return dict.fromkeys(props, 1)
 
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.side_effect = _fake_get
         await ha_manager._async_update_v2_property_entities(device)
@@ -313,7 +313,7 @@ async def test_property_entities_still_polled_when_capability_lists_them_as_serv
         )
     )
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.return_value = {
             "audio.prompt.enabled": 1,
@@ -593,7 +593,7 @@ async def test_switch_operation_uses_property_set(
 ) -> None:
     device = _switch_device()
     with patch(
-        "pyimouapi.ha_device.async_property_set", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_set", new_callable=AsyncMock
     ) as mock_set:
         await ha_manager.async_switch_operation(device, "motion_detect", True)
     mock_set.assert_awaited_once()
@@ -608,7 +608,7 @@ async def test_update_v2_property_entities_reads_batch(
 ) -> None:
     device = _switch_device()
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.return_value = {"detection.motion.enabled": 1}
         await ha_manager._async_update_v2_property_entities(device)
@@ -644,7 +644,7 @@ async def test_property_get_skips_service_commands(
         )
     )
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.return_value = {"detection.motion.enabled": 1}
         await ha_manager._async_update_v2_property_entities(device)
@@ -676,7 +676,7 @@ async def test_property_get_splits_device_and_channel_scope(
         )
     )
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.return_value = {}
         await ha_manager._async_update_v2_property_entities(device)
@@ -712,7 +712,7 @@ async def test_switch_set_omits_channel_for_device_scope(
         )
     )
     with patch(
-        "pyimouapi.ha_device.async_property_set", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_set", new_callable=AsyncMock
     ) as mock_set:
         await ha_manager.async_switch_operation(device, "prompt", True)
     assert mock_set.await_args.kwargs["channel_id"] is None
@@ -744,7 +744,7 @@ async def test_property_get_skips_write_only(
         )
     )
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.return_value = {"detection.motion.enabled": 1}
         await ha_manager._async_update_v2_property_entities(device)
@@ -772,7 +772,7 @@ async def test_property_set_splits_device_and_channel_scope(
         )
     )
     with patch(
-        "pyimouapi.ha_device.async_property_set", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_set", new_callable=AsyncMock
     ) as mock_set:
         await ha_manager._async_set_scoped_properties(
             device,
@@ -816,7 +816,7 @@ async def test_property_set_splits_scopes_when_device_has_no_channel(
         )
     )
     with patch(
-        "pyimouapi.ha_device.async_property_set", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_set", new_callable=AsyncMock
     ) as mock_set:
         await ha_manager._async_set_scoped_properties(
             device,
@@ -860,7 +860,7 @@ async def test_service_read_omits_channel_for_device_scope(
         )
     )
     with patch(
-        "pyimouapi.ha_device.async_service_invoke", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_service_invoke", new_callable=AsyncMock
     ) as mock_invoke:
         mock_invoke.return_value = {"outputData": {"power": 12}}
         await ha_manager._async_update_v2_service_entities(device)
@@ -884,7 +884,7 @@ async def test_update_paas_v2_property_entities_omits_product_id(
     device = _switch_device()
     device.set_product_id(None)
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.return_value = {"detection.motion.enabled": 1}
         await ha_manager._async_update_v2_property_entities(device)
@@ -912,7 +912,7 @@ async def test_unknown_scopes_are_read_one_property_at_a_time(
         PARAM_STATE: False,
     }
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.return_value = {}
         await ha_manager._async_update_v2_property_entities(device)
@@ -933,7 +933,7 @@ async def test_unknown_scopes_are_written_one_property_at_a_time(
     device = ImouHaDevice("LAMP1", "Bulb", "Imou", "CL2B", "1")
     device.set_product_id("PID")
     with patch(
-        "pyimouapi.ha_device.async_property_set", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_set", new_callable=AsyncMock
     ) as mock_set:
         await ha_manager._async_set_scoped_properties(
             device,
@@ -970,7 +970,7 @@ async def test_write_only_property_is_skipped_and_missing_detail_is_read(
         )
     )
     with patch(
-        "pyimouapi.ha_device.async_property_get", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_property_get", new_callable=AsyncMock
     ) as mock_get:
         mock_get.return_value = {"audio.prompt.enabled": 1}
         await ha_manager._async_update_v2_property_entities(device)

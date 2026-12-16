@@ -6,8 +6,8 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from pyimouapi.const import PARAM_STATE, PARAM_STATUS
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.const import PARAM_STATE, PARAM_STATUS
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
 
 
 def build_camera() -> ImouHaDevice:

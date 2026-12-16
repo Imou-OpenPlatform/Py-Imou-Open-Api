@@ -5,20 +5,20 @@ from __future__ import annotations
 from unittest.mock import AsyncMock
 
 import pytest
-from pyimouapi.capability.catalog import capability_set_from_list_response
-from pyimouapi.capability.client import (
+from pyimouapi2.capability.catalog import capability_set_from_list_response
+from pyimouapi2.capability.client import (
     async_capability_list,
     async_property_get,
     async_property_set,
     async_service_invoke,
 )
-from pyimouapi.const import (
+from pyimouapi2.const import (
     API_V2_DEVICE_CAPABILITY_LIST,
     API_V2_DEVICE_PROPERTY_GET,
     API_V2_DEVICE_PROPERTY_SET,
     API_V2_DEVICE_SERVICE_INVOKE,
 )
-from pyimouapi.openapi import ImouOpenApiClient
+from pyimouapi2.openapi import ImouOpenApiClient
 
 LIST_FIXTURE = {
     "deviceId": "TESTIPC000012345",

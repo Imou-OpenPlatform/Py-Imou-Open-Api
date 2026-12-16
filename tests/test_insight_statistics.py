@@ -1,6 +1,6 @@
 """Insight statistics parsing tests."""
 
-from pyimouapi.insight.statistics import (
+from pyimouapi2.insight.statistics import (
     detection_totals,
     format_briefing_markdown,
     parse_alarm_message_statistics,

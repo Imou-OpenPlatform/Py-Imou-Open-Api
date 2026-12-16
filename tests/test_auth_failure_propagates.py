@@ -9,9 +9,9 @@ while believing everything is fine.
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyimouapi.const import PARAM_STATE, PARAM_STATUS
-from pyimouapi.exceptions import InvalidAppIdOrSecretException, RequestFailedException
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.const import PARAM_STATE, PARAM_STATUS
+from pyimouapi2.exceptions import InvalidAppIdOrSecretException, RequestFailedException
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
 
 
 def build_camera() -> ImouHaDevice:
@@ -70,7 +70,7 @@ def test_every_swallowing_handler_lets_credentials_through() -> None:
     import inspect
     import re
 
-    import pyimouapi.ha_device as module
+    import pyimouapi2.ha_device as module
 
     source = inspect.getsource(module).split("\n")
     broad: list[int] = [

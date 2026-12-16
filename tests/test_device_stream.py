@@ -3,7 +3,7 @@
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     PARAM_CHANNEL_ID,
     PARAM_DEVICE_ID,
     PARAM_HD,
@@ -11,9 +11,9 @@ from pyimouapi.const import (
     PARAM_STREAM_ID,
     PARAM_URL,
 )
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.exceptions import RequestFailedException
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.exceptions import RequestFailedException
+from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
 
 RTSP_URL = "rtsp://rtspproxy.example.com:8554/clip"
 

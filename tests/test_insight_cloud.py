@@ -1,6 +1,6 @@
 """Insight cloud parsing tests."""
 
-from pyimouapi.insight.cloud import (
+from pyimouapi2.insight.cloud import (
     ai_insight_cloud_label_from_service,
     ai_insight_label_from_status,
     ai_insight_label_from_strategy_status,

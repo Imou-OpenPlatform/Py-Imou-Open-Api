@@ -3,15 +3,15 @@
 from unittest.mock import AsyncMock
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     API_ENDPOINT_LIST_DEVICE_DETAILS,
     ERROR_CODE_LIVE_ALREADY_EXIST,
     ERROR_CODE_LIVE_NOT_EXIST,
 )
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.exceptions import RequestFailedException
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
-from pyimouapi.openapi import ImouOpenApiClient
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.exceptions import RequestFailedException
+from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.openapi import ImouOpenApiClient
 
 
 @pytest.fixture

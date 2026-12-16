@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-uv run ruff check --fix pyimouapi tests
-uv run ruff format pyimouapi tests
-uv run codespell pyimouapi tests README.md CHANGELOG.md
+uv run ruff check --fix pyimouapi2 tests
+uv run ruff format pyimouapi2 tests
+uv run codespell pyimouapi2 tests README.md CHANGELOG.md
