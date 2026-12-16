@@ -2079,6 +2079,25 @@ class ImouHaDeviceManager:
                 capability = None
             else:
                 self._capability_by_channel[cache_key] = (applicable_ids, capability)
+        if capability is None and cached is not None:
+            prev = cached[1]
+            capability = CapabilitySet(
+                properties={
+                    key: value
+                    for key, value in prev.properties.items()
+                    if key in applicable_ids
+                },
+                services=prev.services & applicable_ids,
+                events=prev.events & applicable_ids,
+                service_scopes={
+                    key: value
+                    for key, value in prev.service_scopes.items()
+                    if key in applicable_ids
+                },
+                device_id=prev.device_id,
+                product_id=prev.product_id,
+                channel_id=prev.channel_id,
+            )
         detail = capability or CapabilitySet(
             properties={}, services=frozenset(), events=frozenset()
         )

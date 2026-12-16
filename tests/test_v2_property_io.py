@@ -1072,3 +1072,83 @@ async def test_capability_list_cache_invalidates_when_capability_ids_change(
         await ha_manager._async_try_configure_by_capability(raw_device, None, ha_device)
         assert mock_list.await_count == 2
         assert ha_device.capability_set is second_cap
+
+
+@pytest.mark.asyncio
+async def test_capability_list_refresh_failure_keeps_existing_scopes_and_retries(
+    ha_manager: ImouHaDeviceManager,
+) -> None:
+    from unittest.mock import MagicMock
+
+    from pyimouapi2.exceptions import RequestFailedException
+
+    service = "ptz.preset.goto"
+    raw_device = MagicMock()
+    raw_device.device_id = "DEV1"
+    raw_device.product_id = "PID1"
+    raw_device.is_ipc = True
+    raw_device.capability_ids = (service, "detection.motion.enabled")
+    channel = MagicMock()
+    channel.channel_id = "0"
+    channel.capability_ids = ()
+
+    initial_cap = CapabilitySet(
+        properties={
+            "detection.motion.enabled": PropertyCapability(
+                "detection.motion.enabled", "rw", "int", scope="channel"
+            )
+        },
+        services=frozenset({service}),
+        events=frozenset(),
+        service_scopes={service: "device"},
+    )
+    refreshed_cap = CapabilitySet(
+        properties={},
+        services=frozenset({service}),
+        events=frozenset(),
+        service_scopes={service: "device"},
+    )
+
+    current = ImouHaDevice("DEV1", "Cam", "Imou", "A1", "1.0")
+    current.set_product_id("PID1")
+    current.set_channel_id("0")
+    current.set_is_ipc(True)
+
+    fresh_fail = ImouHaDevice("DEV1", "Cam", "Imou", "A1", "1.0")
+    fresh_fail.set_product_id("PID1")
+    fresh_fail.set_channel_id("0")
+    fresh_fail.set_is_ipc(True)
+
+    fresh_ok = ImouHaDevice("DEV1", "Cam", "Imou", "A1", "1.0")
+    fresh_ok.set_product_id("PID1")
+    fresh_ok.set_channel_id("0")
+    fresh_ok.set_is_ipc(True)
+
+    with patch(
+        "pyimouapi2.ha_device.async_capability_list",
+        new_callable=AsyncMock,
+        side_effect=[
+            initial_cap,
+            RequestFailedException("temporary failure"),
+            refreshed_cap,
+        ],
+    ) as mock_list:
+        await ha_manager._async_try_configure_by_capability(
+            raw_device, channel, current
+        )
+        assert ha_manager._channel_id_for_service(current, service) is None
+
+        raw_device.capability_ids = (service,)
+        await ha_manager._async_try_configure_by_capability(
+            raw_device, channel, fresh_fail
+        )
+        current.replace_capabilities(fresh_fail)
+        assert ha_manager._channel_id_for_service(current, service) is None
+        assert current.capability_set is not None
+        assert "detection.motion.enabled" not in current.capability_set.properties
+
+        await ha_manager._async_try_configure_by_capability(
+            raw_device, channel, fresh_ok
+        )
+        assert mock_list.await_count == 3
+        assert fresh_ok.capability_set is refreshed_cap
