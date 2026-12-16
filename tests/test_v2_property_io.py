@@ -977,3 +977,98 @@ async def test_write_only_property_is_skipped_and_missing_detail_is_read(
     mock_get.assert_awaited_once()
     assert mock_get.await_args.kwargs["properties"] == ["audio.prompt.enabled"]
     assert mock_get.await_args.kwargs["channel_id"] == "0"
+
+
+def test_replace_capabilities_updates_alarm_panel_metadata_preserving_state() -> None:
+    current = ImouHaDevice("DEV1", "Cam", "Imou", "A1", "1.0")
+    current.alarm_control_panel = {
+        "v2_target_id": "alarm.mode.old",
+        "state": "armed_away",
+    }
+    fresh = ImouHaDevice("DEV1", "Cam", "Imou", "A1", "1.0")
+    fresh.alarm_control_panel = {
+        "v2_target_id": "alarm.mode.new",
+        "supported": ["armed_away", "disarmed"],
+    }
+
+    current.replace_capabilities(fresh)
+
+    assert current.alarm_control_panel == {
+        "v2_target_id": "alarm.mode.new",
+        "supported": ["armed_away", "disarmed"],
+        "state": "armed_away",
+    }
+
+
+@pytest.mark.asyncio
+async def test_collection_point_select_retries_on_dormant_write(
+    ha_manager: ImouHaDeviceManager,
+) -> None:
+    from pyimouapi2.const import PARAM_STATUS
+    from pyimouapi2.exceptions import RequestFailedException
+
+    device = _switch_device()
+    device.sensors[PARAM_STATUS] = {PARAM_STATE: "sleep"}
+    device.selects["collection_point"] = {
+        PARAM_V2_TARGET_ID: "ptz.preset.goto",
+        PARAM_CURRENT_OPTION: "select_collection_point",
+    }
+    ha_manager.set_dormant_write_retry_wait_seconds(0)
+    with (
+        patch(
+            "pyimouapi2.ha_device.async_service_invoke",
+            new_callable=AsyncMock,
+            side_effect=[RequestFailedException("device sleep", api_code="DV1026"), {}],
+        ) as mock_invoke,
+        patch(
+            "pyimouapi2.dormant_retry.asyncio.sleep", new_callable=AsyncMock
+        ) as mock_sleep,
+    ):
+        await ha_manager._async_select_collection_point_option(device, "gate")
+
+    assert mock_invoke.await_count == 2
+    mock_sleep.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_capability_list_cache_invalidates_when_capability_ids_change(
+    ha_manager: ImouHaDeviceManager,
+) -> None:
+    from unittest.mock import MagicMock
+
+    raw_device = MagicMock()
+    raw_device.device_id = "DEV1"
+    raw_device.product_id = "PID1"
+    raw_device.is_ipc = False
+    raw_device.capability_ids = ("detection.motion.enabled",)
+    ha_device = ImouHaDevice("DEV1", "Cam", "Imou", "A1", "1.0")
+    ha_device.set_product_id("PID1")
+
+    first_cap = CapabilitySet(properties={}, services=frozenset(), events=frozenset())
+    second_cap = CapabilitySet(
+        properties={
+            "detection.human.enabled": PropertyCapability(
+                "detection.human.enabled", "rw", "int"
+            )
+        },
+        services=frozenset(),
+        events=frozenset(),
+    )
+
+    with patch(
+        "pyimouapi2.ha_device.async_capability_list",
+        new_callable=AsyncMock,
+        side_effect=[first_cap, second_cap],
+    ) as mock_list:
+        await ha_manager._async_try_configure_by_capability(raw_device, None, ha_device)
+        await ha_manager._async_try_configure_by_capability(raw_device, None, ha_device)
+        assert mock_list.await_count == 1
+        assert ha_device.capability_set is first_cap
+
+        raw_device.capability_ids = (
+            "detection.motion.enabled",
+            "detection.human.enabled",
+        )
+        await ha_manager._async_try_configure_by_capability(raw_device, None, ha_device)
+        assert mock_list.await_count == 2
+        assert ha_device.capability_set is second_cap

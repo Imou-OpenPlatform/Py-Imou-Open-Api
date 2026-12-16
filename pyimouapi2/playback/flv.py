@@ -92,7 +92,7 @@ async def async_create_device_record_flv(
 ) -> str | None:
     """Request an HTTP-FLV playback URL for a recording window."""
     if record_type not in (RECORD_TYPE_CLOUD, RECORD_TYPE_LOCAL):
-        record_type = RECORD_TYPE_CLOUD
+        raise ValueError(f"Unsupported record_type: {record_type!r}")
     params: dict[str, Any] = {
         PARAM_DEVICE_ID: device_id,
         PARAM_CHANNEL_ID: channel_id,

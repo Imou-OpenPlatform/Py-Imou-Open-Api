@@ -53,7 +53,6 @@ from .const import (
     PARAM_DEVICE_STATUS,
     PARAM_HD,
     PARAM_HLS,
-    PARAM_HUMIDITY_CURRENT,
     PARAM_OPTIONS,
     PARAM_OUTPUT_DATA,
     PARAM_PTZ,
@@ -64,7 +63,6 @@ from .const import (
     PARAM_STREAM_ID,
     PARAM_STREAMS,
     PARAM_SUPPORTED,
-    PARAM_TEMPERATURE_CURRENT,
     PARAM_TOTAL_BYTES,
     PARAM_URL,
     PARAM_USED_BYTES,
@@ -249,14 +247,6 @@ def _storage_value_from_capacity(raw: Any) -> int | str | None:
     if total > 0:
         return int(used * 100 / total)
     return status
-
-
-NUMBER_TYPE = [
-    PARAM_STORAGE_USED,
-    PARAM_TEMPERATURE_CURRENT,
-    PARAM_HUMIDITY_CURRENT,
-    PARAM_BATTERY,
-]
 
 
 def device_is_iot(device: ImouHaDevice) -> bool:
@@ -628,7 +618,15 @@ class ImouHaDevice:
             if self._alarm_control_panel is not None:
                 removed.append("alarm_control_panel")
             self._alarm_control_panel = None
-        elif self._alarm_control_panel is None:
+        elif (
+            self._alarm_control_panel is not None
+            and PARAM_STATE in self._alarm_control_panel
+        ):
+            self._alarm_control_panel = {
+                **other.alarm_control_panel,
+                PARAM_STATE: self._alarm_control_panel[PARAM_STATE],
+            }
+        else:
             self._alarm_control_panel = other.alarm_control_panel
         self._device_ability = other.device_ability
         self._channel_ability = other.channel_ability
@@ -686,7 +684,7 @@ class ImouHaDeviceManager:
         self._dormant_write_retry_wait_seconds = dormant_write_retry_wait_seconds
         self._ptz_relative_channels: set[tuple[str, str | None]] = set()
         self._capability_by_channel: dict[
-            tuple[str, str | None, str | None], CapabilitySet
+            tuple[str, str | None, str | None], tuple[frozenset[str], CapabilitySet]
         ] = {}
 
     @property
@@ -1713,14 +1711,18 @@ class ImouHaDeviceManager:
             raise RequestFailedException(
                 "collection_point not available via device capabilities"
             )
-        await async_service_invoke(
-            self.delegate.api_client,
-            device_id=device.device_id,
-            service_id=str(goto_service),
-            input_data={"name": option},
-            channel_id=self._channel_id_for_service(device, str(goto_service)),
-            product_id=device.product_id,
-        )
+
+        async def _invoke() -> None:
+            await async_service_invoke(
+                self.delegate.api_client,
+                device_id=device.device_id,
+                service_id=str(goto_service),
+                input_data={"name": option},
+                channel_id=self._channel_id_for_service(device, str(goto_service)),
+                product_id=device.product_id,
+            )
+
+        await self._async_dormant_write_retry(device, _invoke)
         select_state[PARAM_CURRENT_OPTION] = PARAM_COLLECTION_POINT_PROMPT
 
     async def async_get_device_stream(
@@ -2037,7 +2039,7 @@ class ImouHaDeviceManager:
         A failed list is not cached. Entities still come from the page ids.
         """
         channel_id = channel.channel_id if channel is not None else None
-        imou_ha_device.set_capability_ids(
+        applicable_ids = frozenset(
             applicable_capability_ids(
                 device.capability_ids,
                 channel.capability_ids if channel is not None else (),
@@ -2045,8 +2047,12 @@ class ImouHaDeviceManager:
                 channel_id=channel_id,
             )
         )
+        imou_ha_device.set_capability_ids(applicable_ids)
         cache_key = (device.device_id, channel_id, device.product_id)
-        capability = self._capability_by_channel.get(cache_key)
+        cached = self._capability_by_channel.get(cache_key)
+        capability = (
+            cached[1] if cached is not None and cached[0] == applicable_ids else None
+        )
         if capability is None:
             try:
                 capability = await async_capability_list(
@@ -2072,7 +2078,7 @@ class ImouHaDeviceManager:
                 )
                 capability = None
             else:
-                self._capability_by_channel[cache_key] = capability
+                self._capability_by_channel[cache_key] = (applicable_ids, capability)
         detail = capability or CapabilitySet(
             properties={}, services=frozenset(), events=frozenset()
         )
