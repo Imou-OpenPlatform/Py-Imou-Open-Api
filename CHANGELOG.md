@@ -9,10 +9,13 @@ All notable changes to this project will be documented in this file.
 #### Changed
 
 - Publish the 2.x library under the standalone PyPI distribution and import package name **`pyimouapi2`** so it installs cleanly alongside `pyimouapi` 1.4.x (pinned by Home Assistant Core's built-in `imou` integration) without package or module collisions (#117, #121, #125).
+- Log expected `device.property.get` probe responses (`DV1026`, `DV1049`) at `DEBUG` instead of `WARNING`.
 
 #### Fixed
 
-- Retry control writes on sleeping battery cameras when the cloud returns `21201`, including the privacy switch (`close_camera`), after the configured wait (#119).
+- Retry control writes on sleeping battery cameras when the cloud returns `21201`, including the privacy switch (`close_camera`), PTZ, and collection-point selection, after the configured wait (#119).
+- Allow write-only color-bulb scene companion properties (`light.white.sceneData`, `light.white.sceneTransition`) without requiring them in `detail.page` capability ids.
+- Refresh the cached `device.capability.list` when `capability_ids` changes while keeping prior capability scopes on transient refresh failures, merge refreshed `alarm_control_panel` metadata in `replace_capabilities`, and reject invalid FLV `record_type` values with `ValueError`.
 
 ### [2.0.2]
 
@@ -281,10 +284,13 @@ Supersedes the unreleased 1.3.4.1. Nothing was removed from the public API, so t
 #### 变更
 
 - 2.x 库独立发布为 **`pyimouapi2`**（PyPI 包名与 Python import 包名同步独立），与 Home Assistant Core 内置 `imou` 集成钉住的 `pyimouapi` 1.4.x 彻底隔离，不再在同环境中发生版本覆盖或导入冲突（#117、#121、#125）。
+- `device.property.get` 探测返回的可预期错误码（`DV1026`、`DV1049`）降级为 `DEBUG` 日志，减少首次轮询时的无关 `WARNING`。
 
 #### 修复
 
-- 休眠电池摄像头在云端返回 `21201` 时，控制写入（含隐私开关 `close_camera`）会在配置的等待后重试一次（#119）。
+- 休眠电池摄像头在云端返回 `21201` 时，控制写入（含隐私开关 `close_camera`、PTZ 与收藏点切换）会在配置的等待后重试一次（#119）。
+- 彩灯场景写入允许附带只写伴随属性（`light.white.sceneData`、`light.white.sceneTransition`），不要求它们出现在 `detail.page` 能力列表中。
+- 能力列表 `capability_ids` 变化时自动刷新 `device.capability.list` 缓存，且刷新暂时失败时保留仍在设备上的已有作用域；`replace_capabilities` 同步更新 `alarm_control_panel` 元数据；FLV 回放传入非法 `record_type` 时抛出 `ValueError`。
 
 ### [2.0.2]
 
