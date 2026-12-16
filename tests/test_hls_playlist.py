@@ -3,8 +3,8 @@
 from unittest.mock import AsyncMock
 
 import pytest
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.playback.hls import (
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.playback.hls import (
     async_create_device_record_hls,
     is_hls_playback_url,
     normalize_imou_hls_segment_url,

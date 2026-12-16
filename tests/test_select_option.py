@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import pytest
-from pyimouapi.const import PARAM_DEVICE_VOLUME, PARAM_NIGHT_VISION_MODE
-from pyimouapi.select_option import to_friendly, to_raw
+from pyimouapi2.const import PARAM_DEVICE_VOLUME, PARAM_NIGHT_VISION_MODE
+from pyimouapi2.select_option import to_friendly, to_raw
 
 
 @pytest.mark.parametrize(
@@ -55,7 +55,7 @@ def test_to_raw(select_type: str, friendly: str, raw: str) -> None:
 
 
 def test_collection_point_identity() -> None:
-    from pyimouapi.const import PARAM_COLLECTION_POINT
+    from pyimouapi2.const import PARAM_COLLECTION_POINT
 
     assert to_friendly(PARAM_COLLECTION_POINT, "door") == "door"
     assert to_raw(PARAM_COLLECTION_POINT, "door") == "door"

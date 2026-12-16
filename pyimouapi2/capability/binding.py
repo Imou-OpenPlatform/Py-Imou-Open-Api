@@ -14,7 +14,7 @@ import yaml
 
 from ..bulb_light import BULB_PROP_SWITCH
 
-PACKAGE_DATA = files("pyimouapi").joinpath("data")
+PACKAGE_DATA = files("pyimouapi2").joinpath("data")
 MAP_FILE = "v2_target_map.yaml"
 
 

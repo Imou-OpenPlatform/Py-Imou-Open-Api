@@ -1,6 +1,6 @@
 ---
 name: Question / help
-about: Ask how to use pyimouapi or get help (not a bug report)
+about: Ask how to use pyimouapi2 or get help (not a bug report)
 title: "[Question] "
 labels: question
 ---
@@ -13,7 +13,7 @@ labels: question
 
 - **Region:** China / International
 - **Python version:**
-- **pyimouapi version:**
+- **pyimouapi2 version:**
 - **AppId:**
 - **Device SN:**
 

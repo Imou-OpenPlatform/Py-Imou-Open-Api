@@ -12,7 +12,9 @@ from urllib.parse import urlparse
 from .alarm_mode import to_friendly as alarm_mode_to_friendly
 from .alarm_mode import to_raw as alarm_mode_to_raw
 from .bulb_light import (
+    BULB_PROP_SCENE,
     BULB_PROP_SWITCH,
+    BULB_SCENE_WRITE_PROPERTY_IDS,
     BULB_V2_PROPERTY_IDS,
     apply_bulb_v2_properties,
     bulb_v2_property_ids_for_device,
@@ -51,7 +53,6 @@ from .const import (
     PARAM_DEVICE_STATUS,
     PARAM_HD,
     PARAM_HLS,
-    PARAM_HUMIDITY_CURRENT,
     PARAM_OPTIONS,
     PARAM_OUTPUT_DATA,
     PARAM_PTZ,
@@ -62,7 +63,6 @@ from .const import (
     PARAM_STREAM_ID,
     PARAM_STREAMS,
     PARAM_SUPPORTED,
-    PARAM_TEMPERATURE_CURRENT,
     PARAM_TOTAL_BYTES,
     PARAM_URL,
     PARAM_USED_BYTES,
@@ -80,7 +80,6 @@ from .device import ImouDevice, ImouDeviceManager, compose_iot_device_id
 from .dormant_retry import (
     DORMANT_WRITE_RETRY_WAIT_SECONDS,
     async_dormant_write_retry,
-    device_is_sleeping,
 )
 from .exceptions import (
     ImouException,
@@ -248,14 +247,6 @@ def _storage_value_from_capacity(raw: Any) -> int | str | None:
     if total > 0:
         return int(used * 100 / total)
     return status
-
-
-NUMBER_TYPE = [
-    PARAM_STORAGE_USED,
-    PARAM_TEMPERATURE_CURRENT,
-    PARAM_HUMIDITY_CURRENT,
-    PARAM_BATTERY,
-]
 
 
 def device_is_iot(device: ImouHaDevice) -> bool:
@@ -627,7 +618,15 @@ class ImouHaDevice:
             if self._alarm_control_panel is not None:
                 removed.append("alarm_control_panel")
             self._alarm_control_panel = None
-        elif self._alarm_control_panel is None:
+        elif (
+            self._alarm_control_panel is not None
+            and PARAM_STATE in self._alarm_control_panel
+        ):
+            self._alarm_control_panel = {
+                **other.alarm_control_panel,
+                PARAM_STATE: self._alarm_control_panel[PARAM_STATE],
+            }
+        else:
             self._alarm_control_panel = other.alarm_control_panel
         self._device_ability = other.device_ability
         self._channel_ability = other.channel_ability
@@ -685,7 +684,7 @@ class ImouHaDeviceManager:
         self._dormant_write_retry_wait_seconds = dormant_write_retry_wait_seconds
         self._ptz_relative_channels: set[tuple[str, str | None]] = set()
         self._capability_by_channel: dict[
-            tuple[str, str | None, str | None], CapabilitySet
+            tuple[str, str | None, str | None], tuple[frozenset[str], CapabilitySet]
         ] = {}
 
     @property
@@ -716,6 +715,21 @@ class ImouHaDeviceManager:
             return frozenset(device.capability_set.properties)
         return None
 
+    @staticmethod
+    def _bulb_v2_allowed_property_ids(
+        device: ImouHaDevice, properties: dict[str, int | str]
+    ) -> frozenset[str]:
+        """Page ids plus scene companions present in this write payload."""
+        supported = ImouHaDeviceManager._supported_v2_property_ids(device)
+        allowed = set(supported) if supported is not None else set(BULB_V2_PROPERTY_IDS)
+        if BULB_PROP_SCENE in properties:
+            allowed.update(
+                property_id
+                for property_id in BULB_SCENE_WRITE_PROPERTY_IDS
+                if property_id in properties
+            )
+        return frozenset(allowed)
+
     def _device_has_v2_state(self, device: ImouHaDevice) -> bool:
         """True when this row has v2 entities, bulb state, or capability metadata."""
         if device.capability_ids is not None or device.capability_set is not None:
@@ -738,15 +752,19 @@ class ImouHaDeviceManager:
         product_id = self._require_product_id(device)
 
         if device.bulb_v2:
-            supported_property_ids = (
-                self._supported_v2_property_ids(device) or frozenset()
+            allowed_property_ids = self._bulb_v2_allowed_property_ids(
+                device, properties
             )
             v2_payload = {
                 property_id: value
                 for property_id, value in properties.items()
-                if property_id in supported_property_ids
+                if property_id in allowed_property_ids
             }
             if not v2_payload:
+                _LOGGER.debug(
+                    "Bulb write for %s dropped all properties after capability filter",
+                    device.device_id,
+                )
                 return
 
             async def _write_v2() -> None:
@@ -1693,14 +1711,18 @@ class ImouHaDeviceManager:
             raise RequestFailedException(
                 "collection_point not available via device capabilities"
             )
-        await async_service_invoke(
-            self.delegate.api_client,
-            device_id=device.device_id,
-            service_id=str(goto_service),
-            input_data={"name": option},
-            channel_id=self._channel_id_for_service(device, str(goto_service)),
-            product_id=device.product_id,
-        )
+
+        async def _invoke() -> None:
+            await async_service_invoke(
+                self.delegate.api_client,
+                device_id=device.device_id,
+                service_id=str(goto_service),
+                input_data={"name": option},
+                channel_id=self._channel_id_for_service(device, str(goto_service)),
+                product_id=device.product_id,
+            )
+
+        await self._async_dormant_write_retry(device, _invoke)
         select_state[PARAM_CURRENT_OPTION] = PARAM_COLLECTION_POINT_PROMPT
 
     async def async_get_device_stream(
@@ -1887,7 +1909,7 @@ class ImouHaDeviceManager:
                 return code
         return None
 
-    async def _async_press_ptz_or_service(
+    async def _async_press_ptz_or_service_once(
         self,
         device: ImouHaDevice,
         button_type: str,
@@ -1912,23 +1934,21 @@ class ImouHaDeviceManager:
                     device, button_type, "ptz.aim.relative", duration
                 )
                 return
-            if (
-                service_id == "ptz.aim.step"
-                and code == "DV1026"
-                and device_is_sleeping(device)
-            ):
-                _LOGGER.debug(
-                    "PTZ step for %s failed while asleep (%s); retrying after %ss",
-                    device.device_name,
-                    exc.message,
-                    self._dormant_write_retry_wait_seconds,
-                )
-                await asyncio.sleep(self._dormant_write_retry_wait_seconds)
-                await self._async_press_button_by_v2(
-                    device, button_type, "ptz.aim.step", duration
-                )
-                return
             raise
+
+    async def _async_press_ptz_or_service(
+        self,
+        device: ImouHaDevice,
+        button_type: str,
+        service_id: str,
+        duration: int,
+    ) -> None:
+        async def _press() -> None:
+            await self._async_press_ptz_or_service_once(
+                device, button_type, service_id, duration
+            )
+
+        await self._async_dormant_write_retry(device, _press)
 
     async def async_press_button(
         self, device: ImouHaDevice, button_type: str, duration: int
@@ -2019,7 +2039,7 @@ class ImouHaDeviceManager:
         A failed list is not cached. Entities still come from the page ids.
         """
         channel_id = channel.channel_id if channel is not None else None
-        imou_ha_device.set_capability_ids(
+        applicable_ids = frozenset(
             applicable_capability_ids(
                 device.capability_ids,
                 channel.capability_ids if channel is not None else (),
@@ -2027,8 +2047,12 @@ class ImouHaDeviceManager:
                 channel_id=channel_id,
             )
         )
+        imou_ha_device.set_capability_ids(applicable_ids)
         cache_key = (device.device_id, channel_id, device.product_id)
-        capability = self._capability_by_channel.get(cache_key)
+        cached = self._capability_by_channel.get(cache_key)
+        capability = (
+            cached[1] if cached is not None and cached[0] == applicable_ids else None
+        )
         if capability is None:
             try:
                 capability = await async_capability_list(
@@ -2054,7 +2078,26 @@ class ImouHaDeviceManager:
                 )
                 capability = None
             else:
-                self._capability_by_channel[cache_key] = capability
+                self._capability_by_channel[cache_key] = (applicable_ids, capability)
+        if capability is None and cached is not None:
+            prev = cached[1]
+            capability = CapabilitySet(
+                properties={
+                    key: value
+                    for key, value in prev.properties.items()
+                    if key in applicable_ids
+                },
+                services=prev.services & applicable_ids,
+                events=prev.events & applicable_ids,
+                service_scopes={
+                    key: value
+                    for key, value in prev.service_scopes.items()
+                    if key in applicable_ids
+                },
+                device_id=prev.device_id,
+                product_id=prev.product_id,
+                channel_id=prev.channel_id,
+            )
         detail = capability or CapabilitySet(
             properties={}, services=frozenset(), events=frozenset()
         )

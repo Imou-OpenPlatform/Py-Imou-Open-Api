@@ -3,11 +3,11 @@
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pyimouapi.const import PARAM_STATE, PARAM_STATUS, PARAM_V2_TARGET_ID
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.exceptions import RequestFailedException
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
-from pyimouapi.openapi import ImouOpenApiClient
+from pyimouapi2.const import PARAM_STATE, PARAM_STATUS, PARAM_V2_TARGET_ID
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.exceptions import RequestFailedException
+from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.openapi import ImouOpenApiClient
 
 
 def _manager(wait_seconds: int = 5) -> ImouHaDeviceManager:
@@ -31,7 +31,7 @@ async def test_dv2116_retries_relative_and_later_press_skips_step() -> None:
     manager = _manager()
     device = _camera()
     with patch(
-        "pyimouapi.ha_device.async_service_invoke", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_service_invoke", new_callable=AsyncMock
     ) as invoke:
         invoke.side_effect = [
             RequestFailedException("rejected", api_code="DV2116"),
@@ -58,10 +58,10 @@ async def test_dv1026_with_relative_switches_without_sleeping_across_poll() -> N
     refreshed_device = _camera()
     with (
         patch(
-            "pyimouapi.ha_device.async_service_invoke", new_callable=AsyncMock
+            "pyimouapi2.ha_device.async_service_invoke", new_callable=AsyncMock
         ) as invoke,
         patch(
-            "pyimouapi.ha_device.asyncio.sleep", new_callable=AsyncMock
+            "pyimouapi2.ha_device.asyncio.sleep", new_callable=AsyncMock
         ) as sleep_mock,
     ):
         invoke.side_effect = [
@@ -85,7 +85,7 @@ async def test_message_only_error_code_triggers_relative() -> None:
     manager = _manager()
     device = _camera()
     with patch(
-        "pyimouapi.ha_device.async_service_invoke", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_service_invoke", new_callable=AsyncMock
     ) as invoke:
         invoke.side_effect = [
             RequestFailedException("platform error DV2116"),
@@ -109,10 +109,10 @@ async def test_dv1026_without_relative_waits_and_retries_step_once_when_asleep()
     device.sensors[PARAM_STATUS][PARAM_STATE] = "sleep"
     with (
         patch(
-            "pyimouapi.ha_device.async_service_invoke", new_callable=AsyncMock
+            "pyimouapi2.ha_device.async_service_invoke", new_callable=AsyncMock
         ) as invoke,
         patch(
-            "pyimouapi.ha_device.asyncio.sleep", new_callable=AsyncMock
+            "pyimouapi2.ha_device.asyncio.sleep", new_callable=AsyncMock
         ) as sleep_mock,
     ):
         invoke.side_effect = [
@@ -136,10 +136,10 @@ async def test_dv1026_without_relative_stops_after_one_sleep_retry() -> None:
     device.sensors[PARAM_STATUS][PARAM_STATE] = "sleep"
     with (
         patch(
-            "pyimouapi.ha_device.async_service_invoke", new_callable=AsyncMock
+            "pyimouapi2.ha_device.async_service_invoke", new_callable=AsyncMock
         ) as invoke,
         patch(
-            "pyimouapi.ha_device.asyncio.sleep", new_callable=AsyncMock
+            "pyimouapi2.ha_device.asyncio.sleep", new_callable=AsyncMock
         ) as sleep_mock,
     ):
         invoke.side_effect = RequestFailedException("asleep", api_code="DV1026")
@@ -158,7 +158,7 @@ async def test_relative_failure_is_not_retried_as_step() -> None:
     manager = _manager()
     device = _camera()
     with patch(
-        "pyimouapi.ha_device.async_service_invoke", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_service_invoke", new_callable=AsyncMock
     ) as invoke:
         invoke.side_effect = RequestFailedException("no", api_code="DV2116")
         with pytest.raises(RequestFailedException):
@@ -177,7 +177,7 @@ async def test_other_channel_stays_on_step() -> None:
     other = _camera()
     other.set_channel_id("1")
     with patch(
-        "pyimouapi.ha_device.async_service_invoke", new_callable=AsyncMock
+        "pyimouapi2.ha_device.async_service_invoke", new_callable=AsyncMock
     ) as invoke:
         invoke.side_effect = [
             RequestFailedException("rejected", api_code="DV2116"),

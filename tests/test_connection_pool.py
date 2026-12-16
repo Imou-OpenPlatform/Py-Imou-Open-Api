@@ -11,8 +11,8 @@ import time
 
 import pytest
 from aiohttp import web
-from pyimouapi import openapi
-from pyimouapi.openapi import ImouOpenApiClient
+from pyimouapi2 import openapi
+from pyimouapi2.openapi import ImouOpenApiClient
 
 POOL = 2
 SLOW = 1.0

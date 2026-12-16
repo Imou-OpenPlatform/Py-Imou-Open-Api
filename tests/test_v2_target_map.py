@@ -3,7 +3,7 @@
 from pathlib import Path
 
 import pytest
-from pyimouapi.capability.binding import (
+from pyimouapi2.capability.binding import (
     cached_v2_target_map,
     load_v2_target_map,
     property_scope_from_target_map,

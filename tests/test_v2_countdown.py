@@ -5,13 +5,13 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     PARAM_OUTPUT_DATA,
     PARAM_STATE,
     PARAM_V2_TARGET_ID,
     PARAM_V2_WRITE_TARGET_ID,
 )
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
 
 
 @pytest.mark.asyncio

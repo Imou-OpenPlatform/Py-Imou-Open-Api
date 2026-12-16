@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from pyimouapi.collection_point import (
+from pyimouapi2.collection_point import (
     build_collection_point_options,
     parse_iot_collection_names,
     unique_preserve_order,
 )
-from pyimouapi.const import (
+from pyimouapi2.const import (
     PARAM_COLLECTION_POINT_PROMPT,
 )
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.ha_device import ImouHaDevice
 
 
 def _ha_device(*, product_id: str | None = None) -> ImouHaDevice:

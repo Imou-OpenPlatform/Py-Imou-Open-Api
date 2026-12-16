@@ -3,8 +3,8 @@ requires = ["setuptools>=61", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pyimouapi"
-version = "2.0.2"
+name = "pyimouapi2"
+version = "2.0.3"
 description = "A package for imou open api"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -21,10 +21,10 @@ Homepage = "https://github.com/Imou-OpenPlatform/Py-Imou-Open-Api"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["pyimouapi*"]
+include = ["pyimouapi2*"]
 
 [tool.setuptools.package-data]
-pyimouapi = ["py.typed", "data/*.yaml"]
+pyimouapi2 = ["py.typed", "data/*.yaml"]
 
 [dependency-groups]
 dev = [
@@ -41,7 +41,7 @@ dev = [
 [tool.ruff]
 target-version = "py311"
 line-length = 88
-src = ["pyimouapi", "tests"]
+src = ["pyimouapi2", "tests"]
 extend-exclude = [
   "build",
   "dist",
@@ -59,10 +59,10 @@ select = [
 ignore = ["N818"]
 
 [tool.ruff.lint.per-file-ignores]
-"pyimouapi/ha_device.py" = ["E501", "RUF002", "RUF003"]
-"pyimouapi/const.py" = ["E501"]
-"pyimouapi/device.py" = ["E501"]
-"pyimouapi/openapi.py" = ["E501"]
+"pyimouapi2/ha_device.py" = ["E501", "RUF002", "RUF003"]
+"pyimouapi2/const.py" = ["E501"]
+"pyimouapi2/device.py" = ["E501"]
+"pyimouapi2/openapi.py" = ["E501"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -70,7 +70,7 @@ quote-style = "double"
 [tool.mypy]
 # py.typed tells downstreams to trust these annotations, so they are checked.
 python_version = "3.11"
-files = ["pyimouapi"]
+files = ["pyimouapi2"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

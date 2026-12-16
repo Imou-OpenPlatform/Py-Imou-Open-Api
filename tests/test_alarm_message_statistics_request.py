@@ -3,9 +3,9 @@
 from unittest.mock import AsyncMock
 
 import pytest
-from pyimouapi.const import API_ENDPOINT_GET_ALARM_MESSAGE_STATISTICS
-from pyimouapi.device import ImouChannel, ImouDevice, ImouDeviceManager
-from pyimouapi.ha_device import ImouHaDeviceManager
+from pyimouapi2.const import API_ENDPOINT_GET_ALARM_MESSAGE_STATISTICS
+from pyimouapi2.device import ImouChannel, ImouDevice, ImouDeviceManager
+from pyimouapi2.ha_device import ImouHaDeviceManager
 
 
 class _Client:

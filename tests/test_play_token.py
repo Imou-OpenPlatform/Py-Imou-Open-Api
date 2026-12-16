@@ -5,7 +5,7 @@ import json
 import os
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from pyimouapi.play_token import (
+from pyimouapi2.play_token import (
     aes_key_from_play_token_key,
     decrypt_play_token,
     login_password_from_play_token,

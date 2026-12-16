@@ -5,8 +5,8 @@ from __future__ import annotations
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyimouapi.const import API_ENDPOINT_BIND_DEVICE, PARAM_CODE, PARAM_DEVICE_ID
-from pyimouapi.device import ImouDeviceManager
+from pyimouapi2.const import API_ENDPOINT_BIND_DEVICE, PARAM_CODE, PARAM_DEVICE_ID
+from pyimouapi2.device import ImouDeviceManager
 
 
 @pytest.mark.asyncio

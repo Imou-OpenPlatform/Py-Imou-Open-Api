@@ -3,8 +3,8 @@
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyimouapi.exceptions import ImouException
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.exceptions import ImouException
+from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
 
 
 @pytest.mark.asyncio

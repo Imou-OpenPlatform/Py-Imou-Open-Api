@@ -41,6 +41,8 @@ ERROR_CODE_DEVICE_OFFLINE = "DV1007"
 ERROR_CODE_LIVE_NOT_EXIST = "LV1002"
 ERROR_CODE_LIVE_ALREADY_EXIST = "LV1001"
 ERROR_CODE_DEVICE_SLEEPING = "DV1030"
+# Cloud response when a property write hits a battery camera that is still asleep.
+ERROR_CODE_DEVICE_WRITE_ASLEEP = "21201"
 
 # params key
 PARAM_APP_ID = "appId"

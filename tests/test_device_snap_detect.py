@@ -3,12 +3,12 @@
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     API_ENDPOINT_DETECT_DEVICE_SNAP,
     API_ENDPOINT_DEVICE_SNAP_DETECT,
 )
-from pyimouapi.device import ImouDeviceManager
-from pyimouapi.snap_detect import (
+from pyimouapi2.device import ImouDeviceManager
+from pyimouapi2.snap_detect import (
     DeviceSnapDetectResult,
     SnapDetectTarget,
     parse_detect_device_snap_data,

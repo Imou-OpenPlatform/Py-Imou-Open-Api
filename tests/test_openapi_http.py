@@ -7,7 +7,7 @@ from collections.abc import Generator
 from typing import Any
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     API_ENDPOINT_ACCESS_TOKEN,
     ERROR_CODE_INVALID_APP,
     ERROR_CODE_INVALID_SIGN,
@@ -16,12 +16,12 @@ from pyimouapi.const import (
     ERROR_CODE_SUCCESS,
     ERROR_CODE_TOKEN_OVERDUE,
 )
-from pyimouapi.exceptions import (
+from pyimouapi2.exceptions import (
     ConnectFailedException,
     InvalidAppIdOrSecretException,
     RequestFailedException,
 )
-from pyimouapi.openapi import (
+from pyimouapi2.openapi import (
     CLIENT_TYPE_HEADER,
     CONNECTION_LIMIT,
     DOWNLOAD_MAX_BYTES,
@@ -446,7 +446,7 @@ async def test_transport_error_raises_connect_failed(
     install_session(client, [OSError("no route to host")])
 
     with (
-        caplog.at_level(logging.WARNING, logger="pyimouapi"),
+        caplog.at_level(logging.WARNING, logger="pyimouapi2"),
         pytest.raises(ConnectFailedException, match="OSError"),
     ):
         await client.async_get_token()
@@ -465,7 +465,7 @@ async def test_timeout_names_timeout_error_in_message_and_log(
     install_session(client, [TimeoutError()])
 
     with (
-        caplog.at_level(logging.WARNING, logger="pyimouapi"),
+        caplog.at_level(logging.WARNING, logger="pyimouapi2"),
         pytest.raises(ConnectFailedException, match="TimeoutError") as caught,
     ):
         await client.async_get_token()
@@ -661,7 +661,7 @@ async def test_debug_log_keeps_credentials_out(
     """
     install_session(client, [token_result("tok-secret"), api_result(data={"ok": True})])
 
-    with caplog.at_level(logging.DEBUG, logger="pyimouapi"):
+    with caplog.at_level(logging.DEBUG, logger="pyimouapi2"):
         await client.async_request_api(ENDPOINT, {})
 
     assert "tok-secret" not in caplog.text
@@ -683,3 +683,36 @@ async def test_close_is_idempotent(client: ImouOpenApiClient) -> None:
     await client.async_close()
 
     assert session.close_count == 1
+
+
+@pytest.mark.asyncio
+async def test_property_get_expected_probe_codes_log_at_debug(
+    client: ImouOpenApiClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    """DV1026/DV1049 on device.property.get are expected probe results, not warnings."""
+    from pyimouapi2.const import API_V2_DEVICE_PROPERTY_GET
+
+    install_session(
+        client,
+        [
+            token_result("tok-probe"),
+            api_result(code="DV1026", msg="unsupported"),
+            api_result(code="DV1049", msg="no storage"),
+            api_result(code="DV1000", msg="unexpected"),
+        ],
+    )
+
+    with caplog.at_level(logging.DEBUG, logger="pyimouapi2"):
+        with pytest.raises(RequestFailedException):
+            await client.async_request_api(API_V2_DEVICE_PROPERTY_GET, {})
+        with pytest.raises(RequestFailedException):
+            await client.async_request_api(API_V2_DEVICE_PROPERTY_GET, {})
+        with pytest.raises(RequestFailedException):
+            await client.async_request_api(API_V2_DEVICE_PROPERTY_GET, {})
+
+    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    debugs = [r.getMessage() for r in caplog.records if r.levelno == logging.DEBUG]
+    assert not any("DV1026" in m or "DV1049" in m for m in warnings)
+    assert any("DV1026" in m for m in debugs)
+    assert any("DV1049" in m for m in debugs)
+    assert any("DV1000" in m for m in warnings)

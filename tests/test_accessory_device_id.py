@@ -1,8 +1,8 @@
 """Tests for the id an accessory behind a gateway is addressed by."""
 
 import pytest
-from pyimouapi.device import compose_iot_device_id
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.device import compose_iot_device_id
+from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
 
 
 def test_a_standalone_device_keeps_its_own_id() -> None:

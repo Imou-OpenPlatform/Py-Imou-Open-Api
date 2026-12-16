@@ -1,5 +1,5 @@
-from pyimouapi.capability.binding import applicable_capability_ids
-from pyimouapi.ha_device import ImouHaDevice
+from pyimouapi2.capability.binding import applicable_capability_ids
+from pyimouapi2.ha_device import ImouHaDevice
 
 
 def test_no_channel_uses_only_device_ids() -> None:

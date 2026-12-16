@@ -3,7 +3,7 @@
 from unittest.mock import AsyncMock
 
 import pytest
-from pyimouapi.device import ImouDeviceManager
+from pyimouapi2.device import ImouDeviceManager
 
 
 class _Client:

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from pyimouapi.const import (
+from pyimouapi2.const import (
     PARAM_COLLECTION_POINT,
     PARAM_DEVICE_VOLUME,
     PARAM_NIGHT_VISION_MODE,

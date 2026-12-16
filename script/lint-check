@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-uv run ruff check pyimouapi tests
-uv run ruff format --check pyimouapi tests
-uv run codespell pyimouapi tests README.md CHANGELOG.md CONTRIBUTING.md AGENTS.md
+uv run ruff check pyimouapi2 tests
+uv run ruff format --check pyimouapi2 tests
+uv run codespell pyimouapi2 tests README.md CHANGELOG.md CONTRIBUTING.md AGENTS.md
 uv run yamllint \
   .github/workflows/ci-lint.yml \
   .github/workflows/ci-test.yml \

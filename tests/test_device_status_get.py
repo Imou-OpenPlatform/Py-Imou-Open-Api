@@ -1,8 +1,8 @@
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyimouapi.const import PARAM_DEVICE_ID, PARAM_DEVICE_LIST, PARAM_STATUS
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.const import PARAM_DEVICE_ID, PARAM_DEVICE_LIST, PARAM_STATUS
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
 
 
 def test_get_device_status_accepts_int_and_words() -> None:
@@ -57,7 +57,7 @@ async def test_detail_list_sets_status_cloud_and_insight() -> None:
 async def test_detail_list_request_posts_serials() -> None:
     client = MagicMock()
     client.async_request_api = AsyncMock(return_value={"deviceList": []})
-    from pyimouapi.device import ImouDeviceManager
+    from pyimouapi2.device import ImouDeviceManager
 
     manager = ImouDeviceManager(client)
     await manager.async_list_device_details(["SN1", "SN1", "SN2"])

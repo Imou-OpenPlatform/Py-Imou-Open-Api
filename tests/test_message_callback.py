@@ -3,12 +3,12 @@
 from unittest.mock import AsyncMock
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     API_ENDPOINT_GET_MESSAGE_CALLBACK,
     API_ENDPOINT_GET_PLAY_TOKEN_KEY,
     API_ENDPOINT_SET_MESSAGE_CALLBACK,
 )
-from pyimouapi.openapi import REDACTED, ImouOpenApiClient, _redacted_response
+from pyimouapi2.openapi import REDACTED, ImouOpenApiClient, _redacted_response
 
 
 @pytest.fixture

@@ -18,6 +18,7 @@ from .const import (
     API_ENDPOINT_GET_MESSAGE_CALLBACK,
     API_ENDPOINT_GET_PLAY_TOKEN_KEY,
     API_ENDPOINT_SET_MESSAGE_CALLBACK,
+    API_V2_DEVICE_PROPERTY_GET,
     ERROR_CODE_INVALID_APP,
     ERROR_CODE_INVALID_SIGN,
     ERROR_CODE_SUCCESS,
@@ -396,12 +397,23 @@ class ImouOpenApiClient:
                 return await self._async_request_api(
                     endpoint, params, refresh_on_expiry=False
                 )
-            _LOGGER.warning(
-                "OpenAPI request failed endpoint=%s code=%s msg=%s",
-                endpoint,
-                result_code,
-                result_message,
-            )
+            if endpoint == API_V2_DEVICE_PROPERTY_GET and result_code in (
+                "DV1026",
+                "DV1049",
+            ):
+                _LOGGER.debug(
+                    "OpenAPI property.get probe returned endpoint=%s code=%s msg=%s",
+                    endpoint,
+                    result_code,
+                    result_message,
+                )
+            else:
+                _LOGGER.warning(
+                    "OpenAPI request failed endpoint=%s code=%s msg=%s",
+                    endpoint,
+                    result_code,
+                    result_message,
+                )
             raise RequestFailedException(msg, status_code=status, api_code=result_code)
         response_data = result.get(PARAM_DATA, {})
         if response_data is None:

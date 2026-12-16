@@ -3,8 +3,8 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pyimouapi.capability.catalog import CapabilitySet, PropertyCapability
-from pyimouapi.const import (
+from pyimouapi2.capability.catalog import CapabilitySet, PropertyCapability
+from pyimouapi2.const import (
     PARAM_BATTERY,
     PARAM_CHANNELS,
     PARAM_OUTPUT_DATA,
@@ -18,8 +18,8 @@ from pyimouapi.const import (
     PARAM_V2_TARGET_ID,
     STATE_VARIANT_NUMERIC,
 )
-from pyimouapi.exceptions import RequestFailedException
-from pyimouapi.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.exceptions import RequestFailedException
+from pyimouapi2.ha_device import DeviceStatus, ImouHaDevice, ImouHaDeviceManager
 
 
 def _channel_device(
@@ -103,11 +103,11 @@ async def test_switch_count_prefers_service_output_over_property_fallback() -> N
 
     with (
         patch(
-            "pyimouapi.ha_device.async_service_invoke",
+            "pyimouapi2.ha_device.async_service_invoke",
             AsyncMock(return_value={PARAM_OUTPUT_DATA: {"switchCnt": 7}}),
         ),
         patch(
-            "pyimouapi.ha_device.async_property_get",
+            "pyimouapi2.ha_device.async_property_get",
             AsyncMock(return_value={"control.outlet.switchCount": 3}),
         ) as prop_get,
     ):
@@ -130,11 +130,11 @@ async def test_switch_count_falls_back_when_service_field_is_missing() -> None:
 
     with (
         patch(
-            "pyimouapi.ha_device.async_service_invoke",
+            "pyimouapi2.ha_device.async_service_invoke",
             AsyncMock(return_value={PARAM_OUTPUT_DATA: {"power": 10}}),
         ),
         patch(
-            "pyimouapi.ha_device.async_property_get",
+            "pyimouapi2.ha_device.async_property_get",
             AsyncMock(return_value={"control.outlet.switchCount": 3}),
         ) as prop_get,
     ):
@@ -184,7 +184,7 @@ async def test_battery_source_precedence(
     manager = ImouHaDeviceManager(MagicMock())
 
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value=values),
     ):
         await manager._async_update_v2_property_entities(device)
@@ -204,7 +204,7 @@ async def test_battery_scalar_poll_accepts_bounds_and_truncates_fraction(
     manager = ImouHaDeviceManager(MagicMock())
 
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value={"power.battery.level": scalar}),
     ):
         await manager._async_update_v2_property_entities(device)
@@ -257,7 +257,7 @@ async def test_battery_scalar_poll_falls_back_from_invalid_value(
     }
 
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value=values),
     ):
         await manager._async_update_v2_property_entities(device)
@@ -294,7 +294,7 @@ async def test_battery_info_accepts_rows_without_category() -> None:
     values = {"power.battery.info": [{"elecPercent": 83}]}
 
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value=values),
     ):
         await manager._async_update_v2_property_entities(device)
@@ -315,7 +315,7 @@ async def test_battery_info_prefers_type_zero_then_first_active() -> None:
     }
 
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value=values),
     ):
         await manager._async_update_v2_property_entities(device)
@@ -339,7 +339,7 @@ async def test_battery_info_poll_skips_malformed_candidates() -> None:
     manager = ImouHaDeviceManager(MagicMock())
 
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(
             return_value={
                 "power.battery.info": _battery_info_with_malformed_candidates()
@@ -381,7 +381,7 @@ async def test_battery_info_ignores_malformed_values(malformed: object) -> None:
     manager = ImouHaDeviceManager(MagicMock())
 
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value={"power.battery.info": malformed}),
     ):
         await manager._async_update_v2_property_entities(device)
@@ -412,7 +412,7 @@ async def test_update_devices_status_shares_online_and_detail_across_channels() 
 
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value={"control.outlet.enabled": 1}),
     ) as prop_get:
         await manager.async_update_devices_status([ch0, ch1])
@@ -448,7 +448,7 @@ async def test_update_devices_status_lists_every_device_once() -> None:
 
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value={"control.outlet.enabled": 0}),
     ) as prop_get:
         await manager.async_update_devices_status([a, b])
@@ -482,7 +482,7 @@ async def test_update_devices_status_skips_offline_channel_detail() -> None:
 
     manager = ImouHaDeviceManager(delegate)
     with patch(
-        "pyimouapi.ha_device.async_property_get",
+        "pyimouapi2.ha_device.async_property_get",
         AsyncMock(return_value={"control.outlet.enabled": 1}),
     ) as prop_get:
         await manager.async_update_devices_status([ch0, ch1])

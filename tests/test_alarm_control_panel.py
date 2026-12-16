@@ -3,13 +3,13 @@
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from pyimouapi.const import (
+from pyimouapi2.const import (
     PARAM_STATE,
     PARAM_SUPPORTED,
     PARAM_V2_TARGET_ID,
     PARAM_VALUE_TYPE,
 )
-from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
+from pyimouapi2.ha_device import ImouHaDevice, ImouHaDeviceManager
 
 
 def _device() -> ImouHaDevice:
@@ -35,7 +35,7 @@ async def test_set_alarm_mode_writes_the_capability_and_updates_state() -> None:
     manager = ImouHaDeviceManager(MagicMock())
     writer = AsyncMock()
 
-    with patch("pyimouapi.ha_device.async_property_set", writer):
+    with patch("pyimouapi2.ha_device.async_property_set", writer):
         await manager.async_set_alarm_mode(device, "away")
 
     assert device.alarm_control_panel[PARAM_STATE] == "away"

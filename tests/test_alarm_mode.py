@@ -1,7 +1,7 @@
 """Friendly-key mapping for IoT alarm mode (ref 15200)."""
 
 import pytest
-from pyimouapi.alarm_mode import ALARM_MODES, to_friendly, to_raw
+from pyimouapi2.alarm_mode import ALARM_MODES, to_friendly, to_raw
 
 
 @pytest.mark.parametrize(
