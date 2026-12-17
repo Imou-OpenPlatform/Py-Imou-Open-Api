@@ -13,6 +13,8 @@ from pyimouapi.bulb_light import (
     REF_MODE,
     REF_SATURATION,
     REF_SCENE,
+    REF_SCENE_DATA,
+    REF_SCENE_TRANSITION,
     REF_SWITCH,
     REF_VALUE,
     apply_bulb_properties,
@@ -131,9 +133,27 @@ def test_turn_on_hs_selects_color_mode() -> None:
 
 
 def test_turn_on_effect_selects_a_scene() -> None:
-    """A named effect is scene mode plus that scene enum."""
+    """A named effect writes the scene id plus the color list the lamp applies."""
     payload = properties_for_turn_on(empty_bulb_state(), effect="Party")
-    assert payload == {REF_SWITCH: 1, REF_MODE: MODE_SCENE, REF_SCENE: 5}
+    assert payload[REF_SWITCH] == 1
+    assert payload[REF_MODE] == MODE_SCENE
+    assert payload[REF_SCENE] == 5
+    assert payload[REF_BRIGHTNESS] == 100
+    assert payload[REF_SCENE_DATA] == (
+        '[{"h":355,"s":100,"v":100},{"h":117,"s":93,"v":100},'
+        '{"h":240,"s":100,"v":100},{"h":61,"s":93,"v":100},'
+        '{"h":173,"s":89,"v":100},{"h":274,"s":93,"v":100}]'
+    )
+    assert payload[REF_SCENE_TRANSITION] == '{"mode":2,"speed":100}'
+
+
+def test_turn_on_movie_scene_matches_the_app_payload() -> None:
+    """Movie is a static color. The scene id alone leaves the previous output."""
+    payload = properties_for_turn_on(empty_bulb_state(), effect="Movie")
+    assert payload[REF_SCENE] == 2
+    assert payload[REF_SCENE_DATA] == '[{"h":211,"s":57,"v":1}]'
+    assert payload[REF_SCENE_TRANSITION] == '{"mode":0,"speed":0}'
+    assert payload[REF_BRIGHTNESS] == 100
 
 
 def test_unknown_effect_is_rejected() -> None:

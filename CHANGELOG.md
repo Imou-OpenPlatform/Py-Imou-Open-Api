@@ -4,6 +4,12 @@
 
 All notable changes to this project will be documented in this file.
 
+### [1.4.7]
+
+#### Fixed
+
+- Color-bulb scene effects write scene data (`132500`), scene transition (`132600`), and brightness `131900=100` with the scene id, so the lamp applies static and animated scenes.
+
 ### [1.4.6]
 
 #### Fixed
@@ -230,6 +236,12 @@ Supersedes the unreleased 1.3.4.1. Nothing was removed from the public API, so t
 ## 中文
 
 本项目的重要变更均记录于此。
+
+### [1.4.7]
+
+#### 修复
+
+- 彩灯场景写入同时带上场景数据（`132500`）、场景过渡（`132600`）和亮度 `131900=100`，静态与动态场景才会真正落到灯上。
 
 ### [1.4.6]
 
