@@ -72,3 +72,74 @@ async def test_service_sensor_poll_splits_output_fields(
     assert mock_invoke.await_count == 1
     assert device.sensors["power"][PARAM_STATE] == 1200
     assert device.sensors["voltage"][PARAM_STATE] == 230
+
+
+def test_v2_lock_invoke_input_data() -> None:
+    assert v2_service_input_data("control.lock.invoke", "lock_open", 0) == {"status": 1}
+    assert v2_service_input_data("control.lock.invoke", "lock_close", 0) == {
+        "status": 0
+    }
+    assert v2_service_input_data("control.lock.open", "lock_open", 0) == {}
+    assert v2_service_input_data("control.lock.close", "lock_close", 0) == {}
+
+
+@pytest.mark.asyncio
+async def test_lock_open_close_omits_channel_and_input_data(
+    ha_manager: ImouHaDeviceManager,
+) -> None:
+    device = ImouHaDevice("LOCK1", "Front Door", "Imou", "Lock", "1.0")
+    device.set_product_id("pid")
+    device.set_channel_id("0")
+    device.buttons["lock_open"] = {PARAM_V2_TARGET_ID: "control.lock.open"}
+    device.buttons["lock_close"] = {PARAM_V2_TARGET_ID: "control.lock.close"}
+    with patch(
+        "pyimouapi2.ha_device.async_service_invoke",
+        new_callable=AsyncMock,
+        return_value={"outputData": {}},
+    ) as mock_invoke:
+        await ha_manager.async_press_button(device, "lock_open", 0)
+    assert mock_invoke.await_args.kwargs["service_id"] == "control.lock.open"
+    assert mock_invoke.await_args.kwargs["channel_id"] is None
+    assert mock_invoke.await_args.kwargs["input_data"] is None
+
+
+@pytest.mark.asyncio
+async def test_lock_close_raises_on_nonzero_ret(
+    ha_manager: ImouHaDeviceManager,
+) -> None:
+    from pyimouapi2.exceptions import RequestFailedException
+
+    device = ImouHaDevice("LOCK1", "Front Door", "Imou", "Lock", "1.0")
+    device.set_product_id("pid")
+    device.buttons["lock_close"] = {PARAM_V2_TARGET_ID: "control.lock.close"}
+    with (
+        patch(
+            "pyimouapi2.ha_device.async_service_invoke",
+            new_callable=AsyncMock,
+            return_value={"outputData": {"ret": "1", "reason": "1"}},
+        ),
+        pytest.raises(RequestFailedException, match="always-open"),
+    ):
+        await ha_manager.async_press_button(device, "lock_close", 0)
+
+
+@pytest.mark.asyncio
+async def test_lock_invoke_raises_on_nonzero_code(
+    ha_manager: ImouHaDeviceManager,
+) -> None:
+    from pyimouapi2.exceptions import RequestFailedException
+
+    device = ImouHaDevice("LOCK1", "Front Door", "Imou", "Lock", "1.0")
+    device.set_product_id("pid")
+    device.buttons["lock_open"] = {PARAM_V2_TARGET_ID: "control.lock.invoke"}
+    with (
+        patch(
+            "pyimouapi2.ha_device.async_service_invoke",
+            new_callable=AsyncMock,
+            return_value={"outputData": {"code": -1}},
+        ) as mock_invoke,
+        pytest.raises(RequestFailedException, match="-1"),
+    ):
+        await ha_manager.async_press_button(device, "lock_open", 0)
+    assert mock_invoke.await_args.kwargs["input_data"] == {"status": 1}
+    assert mock_invoke.await_args.kwargs["channel_id"] is None

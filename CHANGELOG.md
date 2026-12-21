@@ -4,6 +4,13 @@
 
 All notable changes to this project will be documented in this file.
 
+### [2.0.4]
+
+#### Added
+
+- Support v2 smart-lock capabilities (gated on `listProductDetail` `deviceType` containing `lock`): remote unlock/lock (`control.lock.open`, `control.lock.close`, `control.lock.invoke`), lock state properties (`control.lock.status`, `control.lock.state`), remote unlock enable switch (`control.lock.remote`), and push dispatch allowlist entries for all 12 `control.lock.*` events.
+- Support device working/power mode select (`power.mode.mode` → `power_mode`) with normalized friendly option keys.
+
 ### [2.0.3]
 
 #### Changed
@@ -14,6 +21,7 @@ All notable changes to this project will be documented in this file.
 #### Fixed
 
 - Retry control writes on sleeping battery cameras when the cloud returns `21201`, including the privacy switch (`close_camera`), PTZ, and collection-point selection, after the configured wait (#119).
+- PTZ direction buttons use `ptz.aim.relative` when the device lists it, so the requested duration is sent. `ptz.aim.step` remains the fallback when relative is absent (#132).
 - Allow write-only color-bulb scene companion properties (`light.white.sceneData`, `light.white.sceneTransition`) without requiring them in `detail.page` capability ids.
 - Refresh the cached `device.capability.list` when `capability_ids` changes while keeping prior capability scopes on transient refresh failures, merge refreshed `alarm_control_panel` metadata in `replace_capabilities`, and reject invalid FLV `record_type` values with `ValueError`.
 
@@ -279,6 +287,13 @@ Supersedes the unreleased 1.3.4.1. Nothing was removed from the public API, so t
 
 本项目的重要变更均记录于此。
 
+### [2.0.4]
+
+#### 新增
+
+- 支持 v2 智能门锁能力（按 `listProductDetail` 的 `deviceType` 包含 `lock` 门控）：远程开/关锁（`control.lock.open`、`control.lock.close`、`control.lock.invoke`）、门锁状态属性（`control.lock.status`、`control.lock.state`）、远程开门使能开关（`control.lock.remote`），以及全部 12 项 `control.lock.*` 门锁推送事件放行。
+- 支持设备工作模式下拉选择（`power.mode.mode` → `power_mode`）及枚举值可读键归一化。
+
 ### [2.0.3]
 
 #### 变更
@@ -289,6 +304,7 @@ Supersedes the unreleased 1.3.4.1. Nothing was removed from the public API, so t
 #### 修复
 
 - 休眠电池摄像头在云端返回 `21201` 时，控制写入（含隐私开关 `close_camera`、PTZ 与收藏点切换）会在配置的等待后重试一次（#119）。
+- 云台方向在设备具备 `ptz.aim.relative` 时优先使用它，这样填写的转动时长会传给设备。没有该能力时仍用 `ptz.aim.step`（#132）。
 - 彩灯场景写入允许附带只写伴随属性（`light.white.sceneData`、`light.white.sceneTransition`），不要求它们出现在 `detail.page` 能力列表中。
 - 能力列表 `capability_ids` 变化时自动刷新 `device.capability.list` 缓存，且刷新暂时失败时保留仍在设备上的已有作用域；`replace_capabilities` 同步更新 `alarm_control_panel` 元数据；FLV 回放传入非法 `record_type` 时抛出 `ValueError`。
 

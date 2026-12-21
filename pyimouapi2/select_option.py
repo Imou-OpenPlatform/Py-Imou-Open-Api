@@ -9,6 +9,7 @@ from pyimouapi2.const import (
     PARAM_COLLECTION_POINT,
     PARAM_DEVICE_VOLUME,
     PARAM_NIGHT_VISION_MODE,
+    PARAM_POWER_MODE,
 )
 
 PARAM_WIDE_DYNAMIC = "wide_dynamic"
@@ -16,7 +17,12 @@ PARAM_WIDE_DYNAMIC = "wide_dynamic"
 _LOGGER = logging.getLogger(__name__)
 
 MAPPED_SELECT_TYPES = frozenset(
-    {PARAM_DEVICE_VOLUME, PARAM_NIGHT_VISION_MODE, PARAM_WIDE_DYNAMIC}
+    {
+        PARAM_DEVICE_VOLUME,
+        PARAM_NIGHT_VISION_MODE,
+        PARAM_POWER_MODE,
+        PARAM_WIDE_DYNAMIC,
+    }
 )
 
 # raw string -> friendly
@@ -88,6 +94,26 @@ _WDR_FRIENDLY_TO_RAW = {
 for _k in ("off", "on", "adaptive"):
     _WDR_RAW_TO_FRIENDLY.setdefault(_k, _k)
 
+_POWER_MODE_RAW_TO_FRIENDLY = {
+    "0": "auto",
+    "1": "power_saving",
+    "2": "super_power_saving",
+    "3": "normal",
+    "4": "performance",
+    "5": "high_performance",
+    "6": "custom",
+    "7": "standard",
+    "8": "continuous_recording",
+    "9": "vlog",
+    "10": "aov",
+    "14": "constant_power",
+}
+_POWER_MODE_FRIENDLY_TO_RAW = {
+    friendly: raw for raw, friendly in _POWER_MODE_RAW_TO_FRIENDLY.items()
+}
+for _k in _POWER_MODE_FRIENDLY_TO_RAW:
+    _POWER_MODE_RAW_TO_FRIENDLY.setdefault(_k, _k)
+
 
 def enum_desc_to_option_key(desc: str, raw_value: Any) -> str:
     """Turn a capability enum label into a stable select option key."""
@@ -113,6 +139,8 @@ def to_friendly(select_type: str, raw: Any) -> str:
         table = _VOLUME_RAW_TO_FRIENDLY
     elif select_type == PARAM_WIDE_DYNAMIC:
         table = _WDR_RAW_TO_FRIENDLY
+    elif select_type == PARAM_POWER_MODE:
+        table = _POWER_MODE_RAW_TO_FRIENDLY
     else:
         key_l = key.lower()
         mapped = _NIGHT_VISION_RAW_TO_FRIENDLY.get(key_l)
@@ -142,6 +170,8 @@ def to_raw(select_type: str, friendly: str) -> str:
         table = _VOLUME_FRIENDLY_TO_RAW
     elif select_type == PARAM_WIDE_DYNAMIC:
         table = _WDR_FRIENDLY_TO_RAW
+    elif select_type == PARAM_POWER_MODE:
+        table = _POWER_MODE_FRIENDLY_TO_RAW
     else:
         table = _NIGHT_VISION_FRIENDLY_TO_RAW
 

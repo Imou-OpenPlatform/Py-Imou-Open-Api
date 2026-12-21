@@ -122,6 +122,12 @@ bindings:
     ha_platform: select
     scope: device
 
+  - ha_key: power_mode
+    target_id: power.mode.mode
+    kind: property
+    ha_platform: select
+    scope: device
+
   - ha_key: alarm_control_panel
     target_id: detection.arming.mode
     kind: property
@@ -245,37 +251,66 @@ bindings:
     ha_platform: button
     scope: channel
 
+  - ha_key: lock_open
+    target_id: control.lock.open
+    alternate_target_id: control.lock.invoke
+    kind: service
+    ha_platform: button
+    scope: device
+    resolve: prefer_primary
+
+  - ha_key: lock_close
+    target_id: control.lock.close
+    alternate_target_id: control.lock.invoke
+    kind: service
+    ha_platform: button
+    scope: device
+    resolve: prefer_primary
+
+  - ha_key: lock_remote
+    target_id: control.lock.remote
+    kind: property
+    ha_platform: switch
+    scope: device
+
+  - ha_key: lock_status
+    target_id: control.lock.status
+    fallback_target_id: control.lock.state
+    kind: property
+    ha_platform: sensor
+    scope: device
+
   - ha_key: ptz_up
-    target_id: ptz.aim.step
-    alternate_target_id: ptz.aim.relative
+    target_id: ptz.aim.relative
+    alternate_target_id: ptz.aim.step
     kind: service
     ha_platform: button
     scope: channel
-    resolve: ptz_prefer_step
+    resolve: ptz_prefer_relative
 
   - ha_key: ptz_down
-    target_id: ptz.aim.step
-    alternate_target_id: ptz.aim.relative
+    target_id: ptz.aim.relative
+    alternate_target_id: ptz.aim.step
     kind: service
     ha_platform: button
     scope: channel
-    resolve: ptz_prefer_step
+    resolve: ptz_prefer_relative
 
   - ha_key: ptz_left
-    target_id: ptz.aim.step
-    alternate_target_id: ptz.aim.relative
+    target_id: ptz.aim.relative
+    alternate_target_id: ptz.aim.step
     kind: service
     ha_platform: button
     scope: channel
-    resolve: ptz_prefer_step
+    resolve: ptz_prefer_relative
 
   - ha_key: ptz_right
-    target_id: ptz.aim.step
-    alternate_target_id: ptz.aim.relative
+    target_id: ptz.aim.relative
+    alternate_target_id: ptz.aim.step
     kind: service
     ha_platform: button
     scope: channel
-    resolve: ptz_prefer_step
+    resolve: ptz_prefer_relative
 
   - ha_key: collection_point
     target_id: ptz.preset.goto

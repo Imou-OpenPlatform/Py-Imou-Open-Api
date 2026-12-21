@@ -22,6 +22,7 @@ from .bulb_light import (
 from .capability.binding import (
     applicable_capability_ids,
     property_scope_from_target_map,
+    service_scope_from_target_map,
 )
 from .capability.catalog import CapabilitySet
 from .capability.client import (
@@ -995,14 +996,41 @@ class ImouHaDeviceManager:
             return
         input_data = v2_service_input_data(service_id, button_type, duration)
         channel_id = self._channel_id_for_service(device, service_id, ipc_default=True)
-        await async_service_invoke(
+        data = await async_service_invoke(
             self.delegate.api_client,
             device_id=device.device_id,
             service_id=service_id,
-            input_data=input_data,
+            input_data=input_data or None,
             channel_id=channel_id,
             product_id=device.product_id,
         )
+        self._check_lock_service_result(service_id, data)
+
+    @staticmethod
+    def _check_lock_service_result(service_id: str, data: Any) -> None:
+        """Raise when a lock service reports a device-side failure in outputData."""
+        if not isinstance(data, dict):
+            return
+        output = data.get("outputData")
+        if not isinstance(output, dict):
+            return
+        if service_id == "control.lock.close":
+            ret = output.get("ret")
+            if ret is not None and str(ret) != "0":
+                reason = output.get("reason")
+                if reason is not None and str(reason) == "1":
+                    raise RequestFailedException(
+                        "Lock is in always-open mode and cannot be locked"
+                    )
+                raise RequestFailedException(
+                    f"Lock close failed (ret={ret}, reason={reason})"
+                )
+        elif service_id == "control.lock.invoke":
+            code = output.get("code")
+            if code is not None and str(code) != "0":
+                raise RequestFailedException(
+                    f"Lock control failed with device code {code}"
+                )
 
     async def _async_update_v2_service_entities(self, device: ImouHaDevice) -> bool:
         """Poll sensors that read through a v2 service ``outputData``."""
@@ -1142,6 +1170,8 @@ class ImouHaDeviceManager:
             capability is not None
             and capability.service_scopes.get(service_id) == "device"
         ):
+            return None
+        if service_scope_from_target_map(service_id) == "device":
             return None
         if ipc_default and device.channel_id is None and device.is_ipc:
             return "0"
