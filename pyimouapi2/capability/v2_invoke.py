@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..const import BUTTON_TYPE_PARAM_VALUE, V2_PTZ_STEP_OPERATOR
+from ..const import (
+    BUTTON_TYPE_PARAM_VALUE,
+    PARAM_LOCK_CLOSE,
+    PARAM_LOCK_OPEN,
+    V2_PTZ_STEP_OPERATOR,
+)
 from ..siren import client_local_time_iso
 
 
@@ -40,4 +45,9 @@ def v2_service_input_data(
         }
     if service_id in ("detection.siren.start", "light.white.start"):
         return {"clientLocalTime": client_local_time_iso()}
+    if service_id == "control.lock.invoke":
+        if button_type == PARAM_LOCK_OPEN:
+            return {"status": 1}
+        if button_type == PARAM_LOCK_CLOSE:
+            return {"status": 0}
     return {}

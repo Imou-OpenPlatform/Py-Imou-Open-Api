@@ -5,7 +5,7 @@ Async Python client for the **Imou Open Platform** V2 cloud APIs. Built on **aio
 > **Why `pyimouapi2`?** The 2.x line ships under its own PyPI distribution and top-level Python package (`pyimouapi2`) so it can coexist side-by-side with `pyimouapi` 1.4.x (used by Home Assistant Core's built-in `imou` integration) in the same Python environment without version conflicts.
 
 - **Repository:** [Imou-OpenPlatform/Py-Imou-Open-Api](https://github.com/Imou-OpenPlatform/Py-Imou-Open-Api)
-- **Version:** Same as `pyproject.toml` / PyPI (`pyimouapi2.__version__`) — **2.0.3** on the `dev` / release line that ships with Imou Life 2.0
+- **Version:** Same as `pyproject.toml` / PyPI (`pyimouapi2.__version__`) — **2.0.4** on the `dev` / release line that ships with Imou Life 2.0
 - **Python:** `>= 3.11`
 
 ## What 2.0 does

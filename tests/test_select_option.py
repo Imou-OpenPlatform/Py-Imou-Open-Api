@@ -59,3 +59,27 @@ def test_collection_point_identity() -> None:
 
     assert to_friendly(PARAM_COLLECTION_POINT, "door") == "door"
     assert to_raw(PARAM_COLLECTION_POINT, "door") == "door"
+
+
+@pytest.mark.parametrize(
+    ("raw", "friendly"),
+    [
+        ("0", "auto"),
+        ("1", "power_saving"),
+        ("2", "super_power_saving"),
+        ("3", "normal"),
+        ("4", "performance"),
+        ("5", "high_performance"),
+        ("6", "custom"),
+        ("7", "standard"),
+        ("8", "continuous_recording"),
+        ("9", "vlog"),
+        ("10", "aov"),
+        ("14", "constant_power"),
+    ],
+)
+def test_power_mode_roundtrip(raw: str, friendly: str) -> None:
+    from pyimouapi2.const import PARAM_POWER_MODE
+
+    assert to_friendly(PARAM_POWER_MODE, raw) == friendly
+    assert to_raw(PARAM_POWER_MODE, friendly) == raw

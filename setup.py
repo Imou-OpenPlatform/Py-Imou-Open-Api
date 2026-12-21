@@ -4,7 +4,7 @@ from setuptools import find_packages, setup
 
 setup(
     name="pyimouapi2",
-    version="2.0.3",
+    version="2.0.4",
     packages=find_packages(),
     package_data={"pyimouapi2": ["py.typed", "data/*.yaml"]},
     zip_safe=False,

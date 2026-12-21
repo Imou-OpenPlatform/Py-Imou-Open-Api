@@ -96,10 +96,10 @@ cached_v2_target_map()
 
 def resolve_ptz_target_id(
     capability_services: set[str],
-    primary: str = "ptz.aim.step",
-    alternate: str = "ptz.aim.relative",
+    primary: str = "ptz.aim.relative",
+    alternate: str = "ptz.aim.step",
 ) -> str | None:
-    """Pick PTZ invoke id: prefer step when both are listed."""
+    """Pick PTZ invoke id: prefer relative when both are listed."""
     has_primary = primary in capability_services
     has_alternate = alternate in capability_services
     if has_primary:
@@ -121,6 +121,14 @@ def bulb_gate_satisfied(
     )
 
 
+_LOCK_HA_KEYS = frozenset({"lock_open", "lock_close", "lock_remote", "lock_status"})
+
+
+def lock_device_type_satisfied(device_type: str | None) -> bool:
+    """True when listProductDetail deviceType contains 'lock' (case-insensitive)."""
+    return isinstance(device_type, str) and "lock" in device_type.casefold()
+
+
 def binding_by_ha_key(bindings: list[TargetBinding]) -> dict[str, TargetBinding]:
     """Index bindings by ha_key (last wins if duplicates)."""
     return {row.ha_key: row for row in bindings}
@@ -135,6 +143,21 @@ def property_scope_from_target_map(property_id: str) -> str | None:
         if property_id in (
             row.target_id,
             row.fallback_target_id,
+            row.write_target_id,
+        ) and row.scope in ("device", "channel"):
+            return row.scope
+    return None
+
+
+@lru_cache
+def service_scope_from_target_map(service_id: str) -> str | None:
+    """Return device/channel from the packaged map when capability.list omits scope."""
+    for row in cached_v2_target_map():
+        if row.kind != "service":
+            continue
+        if service_id in (
+            row.target_id,
+            row.alternate_target_id,
             row.write_target_id,
         ) and row.scope in ("device", "channel"):
             return row.scope
@@ -161,8 +184,17 @@ def binding_resolved_service_id(
     binding: TargetBinding, capability_services: set[str]
 ) -> str | None:
     """Resolve PTZ and similar rows to the invoke id present on the device."""
-    if binding.resolve == "ptz_prefer_step":
+    if binding.resolve == "ptz_prefer_relative":
         return resolve_ptz_target_id(capability_services)
+    if binding.resolve == "prefer_primary":
+        if binding.target_id and binding.target_id in capability_services:
+            return binding.target_id
+        if (
+            binding.alternate_target_id
+            and binding.alternate_target_id in capability_services
+        ):
+            return binding.alternate_target_id
+        return None
     return binding.target_id
 
 
@@ -173,6 +205,8 @@ def binding_supported(
     device_type: str | None = None,
 ) -> bool:
     """True when the page ids contain this row's required targets."""
+    if binding.ha_key in _LOCK_HA_KEYS and not lock_device_type_satisfied(device_type):
+        return False
     if binding.kind == "named_api":
         gate_id = binding.capability_id or binding.target_id
         return bool(gate_id and gate_id in capability_ids)

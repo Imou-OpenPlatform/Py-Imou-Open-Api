@@ -11,7 +11,7 @@ from pyimouapi2.capability.binding import (
 )
 
 # imou_life P0 bindings (Canvas has ~71 rows; yaml is the integration subset).
-EXPECTED_P0_HA_KEY_COUNT = 44
+EXPECTED_P0_HA_KEY_COUNT = 49
 
 
 def test_load_packaged_map() -> None:
@@ -54,8 +54,9 @@ def test_power_sensors_share_read_service() -> None:
 @pytest.mark.parametrize(
     ("services", "expected"),
     [
-        ({"ptz.aim.step", "ptz.aim.relative"}, "ptz.aim.step"),
+        ({"ptz.aim.step", "ptz.aim.relative"}, "ptz.aim.relative"),
         ({"ptz.aim.relative"}, "ptz.aim.relative"),
+        ({"ptz.aim.step"}, "ptz.aim.step"),
         (set(), None),
     ],
 )
@@ -85,3 +86,20 @@ def test_map_file_path_override(tmp_path: Path) -> None:
     rows = load_v2_target_map(mini)
     assert len(rows) == 1
     assert rows[0].ha_key == "motion_detect"
+
+
+def test_lock_bindings_require_lock_device_type() -> None:
+    from pyimouapi2.capability.binding import binding_supported
+
+    bindings = {row.ha_key: row for row in load_v2_target_map()}
+    caps = {
+        "control.lock.open",
+        "control.lock.close",
+        "control.lock.remote",
+        "control.lock.status",
+    }
+    for key in ("lock_open", "lock_close", "lock_remote", "lock_status"):
+        assert binding_supported(bindings[key], caps, device_type="DoorLock") is True
+        assert binding_supported(bindings[key], caps, device_type="Lock") is True
+        assert binding_supported(bindings[key], caps, device_type="IPC") is False
+        assert binding_supported(bindings[key], caps, device_type=None) is False
