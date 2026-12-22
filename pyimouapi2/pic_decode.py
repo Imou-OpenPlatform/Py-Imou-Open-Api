@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import ctypes
 import hashlib
+import threading
 from pathlib import Path
 
 CLIENT_LIB = "libLCOpenApiClient.so"
@@ -82,41 +83,45 @@ class LCOpenPicDecoder:
     def __init__(self, native_dir: Path) -> None:
         self.native_dir = native_dir
         self._loaded = False
+        self._load_lock = threading.Lock()
         self._sdk: ctypes.CDLL | None = None
         self._client: ctypes.CDLL | None = None
 
     def load(self) -> None:
         if self._loaded:
             return
-        client_path = self.native_dir / CLIENT_LIB
-        sdk_path = self.native_dir / SDK_LIB
-        if not client_path.exists() or not sdk_path.exists():
-            raise FileNotFoundError(
-                f"LCOpenSDK native libs not found in {self.native_dir}"
+        with self._load_lock:
+            if self._loaded:
+                return
+            client_path = self.native_dir / CLIENT_LIB
+            sdk_path = self.native_dir / SDK_LIB
+            if not client_path.exists() or not sdk_path.exists():
+                raise FileNotFoundError(
+                    f"LCOpenSDK native libs not found in {self.native_dir}"
+                )
+            self._client = ctypes.CDLL(str(client_path), mode=ctypes.RTLD_GLOBAL)
+            self._sdk = ctypes.CDLL(str(sdk_path))
+
+            ctor = getattr(self._sdk, _SYM_CTOR)
+            ctor.argtypes = (ctypes.c_void_p, ctypes.c_int)
+            ctor.restype = None
+            dtor = getattr(self._sdk, _SYM_DTOR)
+            dtor.argtypes = (ctypes.c_void_p,)
+            dtor.restype = None
+            decrypt_data = getattr(self._sdk, _SYM_DECRYPT)
+            decrypt_data.argtypes = (
+                ctypes.c_void_p,
+                ctypes.c_char_p,
+                ctypes.c_int,
+                ctypes.c_char_p,
+                ctypes.c_char_p,
+                ctypes.c_char_p,
+                ctypes.c_char_p,
+                ctypes.POINTER(ctypes.c_int),
             )
-        self._client = ctypes.CDLL(str(client_path), mode=ctypes.RTLD_GLOBAL)
-        self._sdk = ctypes.CDLL(str(sdk_path))
+            decrypt_data.restype = ctypes.c_int
 
-        ctor = getattr(self._sdk, _SYM_CTOR)
-        ctor.argtypes = (ctypes.c_void_p, ctypes.c_int)
-        ctor.restype = None
-        dtor = getattr(self._sdk, _SYM_DTOR)
-        dtor.argtypes = (ctypes.c_void_p,)
-        dtor.restype = None
-        decrypt_data = getattr(self._sdk, _SYM_DECRYPT)
-        decrypt_data.argtypes = (
-            ctypes.c_void_p,
-            ctypes.c_char_p,
-            ctypes.c_int,
-            ctypes.c_char_p,
-            ctypes.c_char_p,
-            ctypes.c_char_p,
-            ctypes.c_char_p,
-            ctypes.POINTER(ctypes.c_int),
-        )
-        decrypt_data.restype = ctypes.c_int
-
-        self._loaded = True
+            self._loaded = True
 
     def _require_sdk(self) -> ctypes.CDLL:
         if not self._loaded or self._sdk is None:
@@ -154,7 +159,10 @@ class LCOpenPicDecoder:
             )
             if code != 0:
                 return code, b""
-            return 0, dest.raw[: dest_len.value]
+            out_len = dest_len.value
+            if out_len < 0 or out_len > dest_size:
+                return 99, b""
+            return 0, dest.raw[:out_len]
         finally:
             dtor(decrypter)
 

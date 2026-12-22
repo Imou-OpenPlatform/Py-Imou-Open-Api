@@ -10,6 +10,12 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Imou-OpenPlatform", email = "cloud_openteam_service@imou.com" }]
+classifiers = [
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Libraries",
+]
 dependencies = [
   "aiohttp>=3.11.9,<4.0",
   "cryptography>=42.0",
@@ -60,6 +66,7 @@ ignore = ["N818"]
 
 [tool.ruff.lint.per-file-ignores]
 "pyimouapi2/ha_device.py" = ["E501", "RUF002", "RUF003"]
+"pyimouapi2/ha_device_model.py" = ["E501", "RUF002", "RUF003"]
 "pyimouapi2/const.py" = ["E501"]
 "pyimouapi2/device.py" = ["E501"]
 "pyimouapi2/openapi.py" = ["E501"]
@@ -72,6 +79,9 @@ quote-style = "double"
 python_version = "3.11"
 files = ["pyimouapi2"]
 ignore_missing_imports = true
+disallow_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

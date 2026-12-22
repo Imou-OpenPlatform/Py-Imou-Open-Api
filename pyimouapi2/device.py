@@ -6,7 +6,8 @@ from collections.abc import Collection
 from dataclasses import dataclass, replace
 from datetime import datetime
 from math import ceil
-from typing import TYPE_CHECKING, Any
+from types import TracebackType
+from typing import TYPE_CHECKING, Any, Self
 
 if TYPE_CHECKING:
     from .local_record import LocalRecordSegment
@@ -329,10 +330,10 @@ class ImouDevice:
     def set_channels(self, channels: list[ImouChannel]) -> None:
         self._channels = channels
 
-    def set_channel_number(self, channel_number: int):
+    def set_channel_number(self, channel_number: int) -> None:
         self._channel_number = channel_number
 
-    def set_device_ability(self, device_ability: str):
+    def set_device_ability(self, device_ability: str) -> None:
         self._device_ability = device_ability
 
     @property
@@ -351,19 +352,19 @@ class ImouDevice:
     def set_source(self, source: str) -> None:
         self._source = source
 
-    def set_device_version(self, device_version: str):
+    def set_device_version(self, device_version: str) -> None:
         self._device_version = device_version
 
-    def set_parent_product_id(self, parent_product_id: str):
+    def set_parent_product_id(self, parent_product_id: str) -> None:
         self._parent_product_id = parent_product_id
 
-    def set_parent_device_id(self, parent_device_id: str):
+    def set_parent_device_id(self, parent_device_id: str) -> None:
         self._parent_device_id = parent_device_id
 
-    def set_is_multi(self, is_multi: bool):
+    def set_is_multi(self, is_multi: bool) -> None:
         self._is_multi = is_multi
 
-    def set_access_type(self, access_type: str):
+    def set_access_type(self, access_type: str) -> None:
         self._access_type = access_type
 
 
@@ -385,6 +386,19 @@ class ImouDeviceManager:
     async def async_close(self) -> None:
         """Close the underlying Open API HTTP session."""
         await self._imou_api_client.async_close()
+
+    async def __aenter__(self) -> Self:
+        """Enter the async context manager."""
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        """Close the underlying HTTP session on context exit."""
+        await self.async_close()
 
     async def async_download(self, url: str) -> bytes:
         """GET a binary payload over the shared Open API session."""

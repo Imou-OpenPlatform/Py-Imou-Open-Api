@@ -21,23 +21,13 @@ def declared_version(path: Path, pattern: str) -> str:
 
 
 def test_version_is_declared_consistently() -> None:
-    """Releases update three files by hand; a mismatch ships the wrong version."""
+    """Releases update pyproject.toml and __init__; setup.py reads pyproject."""
     pyproject = declared_version(ROOT / "pyproject.toml", r'^version = "([^"]+)"')
-    setup_py = declared_version(ROOT / "setup.py", r'version="([^"]+)"')
 
-    assert pyimouapi2.__version__ == pyproject == setup_py
-
-
-def test_runtime_dependencies_match_between_pyproject_and_setup_py() -> None:
-    """setup.py and pyproject.toml must declare the same runtime dependencies."""
-    import tomllib
-
-    pyproject_deps = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))[
-        "project"
-    ]["dependencies"]
-    setup_text = (ROOT / "setup.py").read_text("utf-8")
-    for dep in pyproject_deps:
-        assert f'"{dep}"' in setup_text
+    assert pyimouapi2.__version__ == pyproject
+    setup_py = (ROOT / "setup.py").read_text(encoding="utf-8")
+    assert 'version="' not in setup_py
+    assert "setup()" in setup_py
 
 
 def test_push_dispatch_allowlist_is_packaged() -> None:
@@ -77,7 +67,6 @@ def test_py_typed_marker_is_present() -> None:
 def test_py_typed_is_declared_as_package_data() -> None:
     """The marker only helps consumers if it is shipped in the distribution."""
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    setup_py = (ROOT / "setup.py").read_text(encoding="utf-8")
 
     assert 'pyimouapi2 = ["py.typed", "data/*.yaml"]' in pyproject
-    assert '"pyimouapi2": ["py.typed", "data/*.yaml"]' in setup_py
+    assert "classifiers = [" in pyproject
