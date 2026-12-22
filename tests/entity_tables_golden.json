@@ -811,7 +811,7 @@
     "text": {
       "all_refs": {
         "count_down_switch": {
-          "expression": "str(int(data['28823']/60)) if data['28821'] == 1 else '0'",
+          "expression": "str(ceil(data['28823'] / 60)) if data['28821'] == 1 and data['28823'] > 0 else '0'",
           "ref": "28800",
           "ref_type": "services",
           "state": "0",
@@ -827,7 +827,7 @@
       },
       "per_entry": {
         "count_down_switch@28800": {
-          "expression": "str(int(data['28823']/60)) if data['28821'] == 1 else '0'",
+          "expression": "str(ceil(data['28823'] / 60)) if data['28821'] == 1 and data['28823'] > 0 else '0'",
           "ref": "28800",
           "ref_type": "services",
           "state": "0",

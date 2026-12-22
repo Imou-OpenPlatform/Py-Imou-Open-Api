@@ -117,6 +117,11 @@ PARAM_MULTI_FLAG = "multiFlag"
 PARAM_MOTION_DETECT = "motion_detect"
 PARAM_STORAGE_USED = "storage_used"
 PARAM_RESTART_DEVICE = "restart_device"
+PARAM_MUTE = "mute"
+PARAM_PTZ_UP = "ptz_up"
+PARAM_PTZ_DOWN = "ptz_down"
+PARAM_PTZ_LEFT = "ptz_left"
+PARAM_PTZ_RIGHT = "ptz_right"
 PARAM_NIGHT_VISION_MODE = "night_vision_mode"
 PARAM_DEVICE_VOLUME = "device_volume"
 PARAM_COLLECTION_POINT = "collection_point"
@@ -127,6 +132,23 @@ PARAM_PTZ = "ptz"
 PARAM_TEMPERATURE_CURRENT = "temperature_current"
 PARAM_HUMIDITY_CURRENT = "humidity_current"
 PARAM_BATTERY = "battery"
+PARAM_COUNT_DOWN_SWITCH = "count_down_switch"
+PARAM_DOOR_CONTACT_STATUS = "door_contact_status"
+PARAM_HEADER_DETECT = "header_detect"
+PARAM_WHITE_LIGHT = "white_light"
+PARAM_CLOSE_CAMERA = "close_camera"
+PARAM_AB_ALARM_SOUND = "ab_alarm_sound"
+PARAM_ALARM_PIR = "alarm_pir"
+PARAM_AUDIO_ENCODE_CONTROL = "audio_encode_control"
+PARAM_LIGHT = "light"
+PARAM_PLUG_SWITCH = "switch"
+PARAM_FRAME_REVERSE = "frame_reverse"
+PARAM_LINKAGE_SIREN = "linkage_siren"
+PARAM_LINKAGE_WHITE_LIGHT = "linkage_white_light"
+PARAM_PET_DETECT = "pet_detect"
+PARAM_PLAY_SOUND = "play_sound"
+PARAM_SMART_TRACK = "smart_track"
+PARAM_WIDE_DYNAMIC = "wide_dynamic"
 PARAM_ELECTRICITYS = "electricitys"
 PARAM_ELECTRIC = "electric"
 PARAM_LITELEC = "litElec"
@@ -640,7 +662,7 @@ TEXT_TYPE_REF: dict[str, list[dict[str, Any]]] = {
             "ref": "28800",
             "default": "0",
             "ref_type": "services",
-            "expression": "str(int(data['28823']/60)) if data['28821'] == 1 else '0'",
+            "expression": "str(ceil(data['28823'] / 60)) if data['28821'] == 1 and data['28823'] > 0 else '0'",
             "value_type": "int",
         }
     ],

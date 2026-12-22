@@ -4,6 +4,7 @@ import asyncio
 import logging
 from collections.abc import Callable, Coroutine, Mapping, Set
 from enum import Enum
+from math import ceil
 from typing import Any, NamedTuple
 from urllib.parse import urlparse
 
@@ -1360,6 +1361,7 @@ class ImouHaDeviceManager:
         s = SimpleEval(
             names={"data": data},
             functions={
+                "ceil": ceil,
                 "round": round,
                 "int": int,
                 "str": str,

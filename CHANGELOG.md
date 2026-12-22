@@ -4,6 +4,16 @@
 
 All notable changes to this project will be documented in this file.
 
+### [1.4.8]
+
+#### Added
+
+- Export the remaining entity key constants (`PARAM_COUNT_DOWN_SWITCH`, `PARAM_DOOR_CONTACT_STATUS`, switch keys, and button keys) from `pyimouapi.const`.
+
+#### Fixed
+
+- Round positive countdown remaining seconds up to whole minutes (`ceil(seconds / 60)`) instead of truncating, so the final minute (1–59 s) reports `"1"` rather than `"0"`.
+
 ### [1.4.7]
 
 #### Fixed
@@ -236,6 +246,16 @@ Supersedes the unreleased 1.3.4.1. Nothing was removed from the public API, so t
 ## 中文
 
 本项目的重要变更均记录于此。
+
+### [1.4.8]
+
+#### 新增
+
+- 从 `pyimouapi.const` 导出剩余的实体键常量（`PARAM_COUNT_DOWN_SWITCH`、`PARAM_DOOR_CONTACT_STATUS` 及开关/按键键名）。
+
+#### 修复
+
+- 倒计时剩余秒数转分钟改为向上取整（`ceil(seconds / 60)`），避免最后一分钟（1–59 秒）被截断为 `"0"`。
 
 ### [1.4.7]
 

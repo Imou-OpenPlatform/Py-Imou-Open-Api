@@ -9,7 +9,14 @@ the other text entities, which is easy to lose track of in a refactor.
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from pyimouapi.const import PARAM_REF, PARAM_STATE, PARAM_VALUE_TYPE
+from pyimouapi.const import (
+    PARAM_COUNT_DOWN_SWITCH,
+    PARAM_EXPRESSION,
+    PARAM_REF,
+    PARAM_STATE,
+    PARAM_VALUE_TYPE,
+    TEXT_TYPE_REF,
+)
 from pyimouapi.ha_device import ImouHaDevice, ImouHaDeviceManager
 
 
@@ -83,3 +90,23 @@ async def test_the_countdown_is_sent_to_the_device_in_seconds() -> None:
 
     sent = delegate.async_iot_device_control.await_args.args[3]
     assert sent["28602"] == 30 * 60
+
+
+@pytest.mark.parametrize(
+    ("payload", "expected"),
+    [
+        ({"28821": 0, "28823": 120}, "0"),
+        ({"28821": 1, "28823": 0}, "0"),
+        ({"28821": 1, "28823": 1}, "1"),
+        ({"28821": 1, "28823": 59}, "1"),
+        ({"28821": 1, "28823": 60}, "1"),
+        ({"28821": 1, "28823": 61}, "2"),
+        ({"28821": 1, "28823": 86400}, "1440"),
+    ],
+)
+def test_countdown_expression_rounds_positive_seconds_up(
+    payload: dict[str, int], expected: str
+) -> None:
+    """Positive remaining seconds round up so the final minute does not read 0."""
+    expr = TEXT_TYPE_REF[PARAM_COUNT_DOWN_SWITCH][0][PARAM_EXPRESSION]
+    assert ImouHaDeviceManager.get_expression_value(expr, payload) == expected
