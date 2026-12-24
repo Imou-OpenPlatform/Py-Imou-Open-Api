@@ -4,6 +4,12 @@
 
 All notable changes to this project will be documented in this file.
 
+### [2.0.5]
+
+#### Added
+
+- `ImouDeviceManager.async_control_location_ptz` and `ImouHaDeviceManager.async_control_location_ptz` call the legacy `/openapi/controlLocationPTZ` endpoint to move a PTZ camera to an absolute `h`/`v` (-1 to 1) and `z` (0 to 1) position on the device's channel (channel `0` when none). Out-of-range values raise `ValueError`; sleeping cameras retry once on `21201` like other control writes (Imou-Home-Assistant #131).
+
 ### [2.0.4]
 
 #### Added
@@ -286,6 +292,12 @@ Supersedes the unreleased 1.3.4.1. Nothing was removed from the public API, so t
 ## 中文
 
 本项目的重要变更均记录于此。
+
+### [2.0.5]
+
+#### 新增
+
+- 新增 `ImouDeviceManager.async_control_location_ptz` 与 `ImouHaDeviceManager.async_control_location_ptz`，调用旧版 `/openapi/controlLocationPTZ` 接口，将云台移动到设备通道（无通道时为 `0`）上的绝对位置 `h`/`v`（-1 到 1）与 `z`（0 到 1）。参数越界抛出 `ValueError`；休眠摄像头返回 `21201` 时与其他控制写入一样重试一次（Imou-Home-Assistant #131）。
 
 ### [2.0.4]
 
