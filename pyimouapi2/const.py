@@ -6,6 +6,7 @@ API_ENDPOINT_GET_STREAM_URL = "/openapi/getStreamUrl"
 API_ENDPOINT_BIND_DEVICE_LIVE = "/openapi/bindDeviceLive"
 API_ENDPOINT_GET_DEVICE_LIVE_INFO = "/openapi/getLiveStreamInfo"
 API_ENDPOINT_SET_DEVICE_SNAP = "/openapi/setDeviceSnapEnhanced"
+API_ENDPOINT_CONTROL_LOCATION_PTZ = "/openapi/controlLocationPTZ"
 API_ENDPOINT_DETECT_DEVICE_SNAP = "/openapi/detectDeviceSnap"
 API_ENDPOINT_DEVICE_SNAP_DETECT = API_ENDPOINT_DETECT_DEVICE_SNAP
 API_ENDPOINT_QUERY_CLOUD_RECORD_BITMAP = "/openapi/queryCloudRecordBitmap"

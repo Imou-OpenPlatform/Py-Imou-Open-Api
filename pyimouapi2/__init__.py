@@ -1,4 +1,4 @@
-__version__ = "2.0.4"
+__version__ = "2.0.5"
 
 from .device import ImouChannel, ImouDevice, ImouDeviceManager
 from .exceptions import (

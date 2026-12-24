@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 from .const import (
     API_ENDPOINT_BIND_DEVICE,
     API_ENDPOINT_BIND_DEVICE_LIVE,
+    API_ENDPOINT_CONTROL_LOCATION_PTZ,
     API_ENDPOINT_DETECT_DEVICE_SNAP,
     API_ENDPOINT_GET_ALARM_MESSAGE_STATISTICS,
     API_ENDPOINT_GET_DEVICE_CLOUD,
@@ -696,6 +697,35 @@ class ImouDeviceManager:
         params = {PARAM_DEVICE_ID: device_id, PARAM_CHANNEL_ID: channel_id}
         return await self._imou_api_client.async_request_api(
             API_ENDPOINT_SET_DEVICE_SNAP, params
+        )
+
+    async def async_control_location_ptz(
+        self,
+        device_id: str,
+        channel_id: str | None,
+        horizontal: float,
+        vertical: float,
+        zoom: float,
+    ) -> dict[str, Any]:
+        """Move PTZ camera to an absolute (horizontal, vertical, zoom) position."""
+        h = float(horizontal)
+        v = float(vertical)
+        z = float(zoom)
+        if not -1.0 <= h <= 1.0 or not -1.0 <= v <= 1.0:
+            raise ValueError(
+                f"horizontal and vertical must be in [-1, 1]: h={h}, v={v}"
+            )
+        if not 0.0 <= z <= 1.0:
+            raise ValueError(f"zoom must be in [0, 1]: z={z}")
+        params = {
+            PARAM_DEVICE_ID: device_id,
+            PARAM_CHANNEL_ID: channel_id if channel_id is not None else "0",
+            "h": h,
+            "v": v,
+            "z": z,
+        }
+        return await self._imou_api_client.async_request_api(
+            API_ENDPOINT_CONTROL_LOCATION_PTZ, params
         )
 
     async def async_detect_device_snap(

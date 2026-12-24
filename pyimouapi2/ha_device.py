@@ -1454,6 +1454,26 @@ class ImouHaDeviceManager:
             f"{button_type} is not exposed on this device capability set"
         )
 
+    async def async_control_location_ptz(
+        self,
+        device: ImouHaDevice,
+        horizontal: float,
+        vertical: float,
+        zoom: float,
+    ) -> None:
+        """Move PTZ camera to an absolute position via legacy controlLocationPTZ."""
+
+        async def _move() -> None:
+            await self._delegate.async_control_location_ptz(
+                device.device_id,
+                device.channel_id,
+                horizontal,
+                vertical,
+                zoom,
+            )
+
+        await self._async_dormant_write_retry(device, _move)
+
     async def async_set_text_value(
         self, device: ImouHaDevice, text_type: str, text_value: str
     ) -> None:
