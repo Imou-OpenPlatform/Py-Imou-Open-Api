@@ -188,7 +188,11 @@ def is_iot_non_event(product_id: Any, msg_type: str | None) -> bool:
     """Return True when an IoT device sent an envelope this integration ignores."""
     if is_v2_capability_event_id(msg_type) or is_v2_property_report(msg_type):
         return False
-    return bool(product_id) and msg_type not in _IOT_PUSH_ENVELOPES
+    if not isinstance(msg_type, str):
+        return bool(product_id)
+    return (
+        bool(product_id) and msg_type.strip().lower() not in _IOT_PUSH_ENVELOPES_LOWER
+    )
 
 
 def v2_property_report_values(raw: dict[str, Any]) -> dict[str, Any]:

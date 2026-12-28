@@ -8,7 +8,8 @@ import secrets
 import time
 import uuid
 from collections.abc import Iterable
-from typing import Any, Literal
+from types import TracebackType
+from typing import Any, Literal, Self
 from urllib.parse import urlparse
 
 import aiohttp
@@ -187,6 +188,16 @@ class ImouOpenApiClient:
                         f"request failed,status code {response.status}",
                         status_code=response.status,
                     )
+                headers = getattr(response, "headers", None)
+                content_length = (
+                    headers.get("Content-Length") if headers is not None else None
+                )
+                if content_length is not None:
+                    try:
+                        if int(content_length) > DOWNLOAD_MAX_BYTES:
+                            raise RequestFailedException("download exceeded size limit")
+                    except (TypeError, ValueError):
+                        pass
                 reader = getattr(response, "content", None)
                 if reader is not None and hasattr(reader, "readany"):
                     # StreamReader.read(n) returns only the bytes already
@@ -234,6 +245,19 @@ class ImouOpenApiClient:
             if session is not None and not session.closed:
                 await session.close()
 
+    async def __aenter__(self) -> Self:
+        """Enter the async context manager."""
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        """Close any owned HTTP session on context exit."""
+        await self.async_close()
+
     @property
     def app_id(self) -> str:
         """Open Platform application id used to sign requests."""
@@ -268,14 +292,24 @@ class ImouOpenApiClient:
         response = await self._async_request_api(
             API_ENDPOINT_ACCESS_TOKEN, {}, refresh_on_expiry=False
         )
-        self._access_token = response[PARAM_ACCESS_TOKEN]
+        token = response.get(PARAM_ACCESS_TOKEN) if isinstance(response, dict) else None
+        if not isinstance(token, str) or not token.strip():
+            raise RequestFailedException(
+                "accessToken missing or invalid in token response"
+            )
+        new_api_url: str | None = None
         if PARAM_CURRENT_DOMAIN in response:
             raw = response[PARAM_CURRENT_DOMAIN]
-            if "://" not in raw:
-                raw = f"https://{raw}"
-            parsed = urlparse(raw)
-            if parsed.netloc:
-                self._api_url = parsed.netloc
+            if isinstance(raw, str) and raw.strip():
+                domain = raw.strip()
+                if "://" not in domain:
+                    domain = f"https://{domain}"
+                parsed = urlparse(domain)
+                if parsed.netloc:
+                    new_api_url = parsed.netloc
+        self._access_token = token
+        if new_api_url is not None:
+            self._api_url = new_api_url
 
     async def async_request_api(
         self, endpoint: str, params: dict[str, Any] | None = None
@@ -295,7 +329,7 @@ class ImouOpenApiClient:
             await self._async_ensure_token()
             payload[PARAM_TOKEN] = self._access_token
         token_used = payload.get(PARAM_TOKEN)
-        timestamp = round(time.time())
+        timestamp = int(time.time())
         nonce = secrets.token_urlsafe()
         sign = hashlib.md5(
             f"time:{timestamp},nonce:{nonce},appSecret:{self._app_secret}".encode()

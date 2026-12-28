@@ -36,8 +36,11 @@ DORMANT_WRITE_RETRY_ERROR_CODES = frozenset(
 
 def device_is_sleeping(device: Any) -> bool:
     """Return True when the status sensor reports sleep."""
-    status = device.sensors.get(PARAM_STATUS, {}).get(PARAM_STATE)
-    return status == DEVICE_STATUS_SLEEP
+    status_sensor = device.sensors.get(PARAM_STATUS)
+    return (
+        isinstance(status_sensor, dict)
+        and status_sensor.get(PARAM_STATE) == DEVICE_STATUS_SLEEP
+    )
 
 
 def is_dormant_retryable_error(exc: BaseException) -> bool:

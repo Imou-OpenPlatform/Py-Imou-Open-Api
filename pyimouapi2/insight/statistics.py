@@ -200,7 +200,11 @@ def _timings(raw: Any) -> tuple[LabelTiming, ...]:
             continue
         times_raw = item.get("alarmDateTimeArr")
         times = (
-            tuple(str(value).strip() for value in times_raw if str(value).strip())
+            tuple(
+                str(value).strip()
+                for value in times_raw
+                if value is not None and str(value).strip()
+            )
             if isinstance(times_raw, list)
             else ()
         )
@@ -343,7 +347,6 @@ def format_briefing_markdown(briefing: InsightBriefing) -> str:
     if briefing.risk_notes:
         lines.append("")
         lines.append("### Risk highlights")
-        for note in briefing.risk_notes[:20]:
-            lines.append(f"- {note}")
+        lines.extend(f"- {note}" for note in briefing.risk_notes[:20])
 
     return "\n".join(lines)

@@ -83,7 +83,7 @@ def parse_hls_media_segment_urls(
         if not uri or not uri.startswith(("http://", "https://")):
             continue
         path = uri.split("?", 1)[0].lower()
-        if path.endswith(".m3u8") or path.endswith(".m3u8/"):
+        if path.endswith((".m3u8", ".m3u8/")):
             continue
         segments.append(normalize_imou_hls_segment_url(uri))
     return segments

@@ -716,3 +716,45 @@ async def test_property_get_expected_probe_codes_log_at_debug(
     assert any("DV1026" in m for m in debugs)
     assert any("DV1049" in m for m in debugs)
     assert any("DV1000" in m for m in warnings)
+
+
+@pytest.mark.asyncio
+async def test_client_and_device_manager_async_context_manager() -> None:
+    """Async context exit closes the owned HTTP session once."""
+    from pyimouapi2.device import ImouDeviceManager
+
+    client = ImouOpenApiClient("app_id", "app_secret", "openapi-sg.easy4ip.com")
+    session = install_session(client, [])
+
+    async with ImouDeviceManager(client) as manager:
+        assert manager.api_client is client
+
+    assert session.close_count == 1
+
+
+@pytest.mark.asyncio
+async def test_download_rejects_oversized_content_length(
+    client: ImouOpenApiClient,
+) -> None:
+    """A Content-Length header over DOWNLOAD_MAX_BYTES fails before reading body."""
+    from unittest.mock import AsyncMock
+
+    from pyimouapi2.openapi import DOWNLOAD_MAX_BYTES
+
+    response = AsyncMock()
+    response.status = 200
+    response.headers = {"Content-Length": str(DOWNLOAD_MAX_BYTES + 1)}
+    response.read = AsyncMock(return_value=b"")
+    response.content = None
+    response.__aenter__.return_value = response
+    response.__aexit__.return_value = None
+
+    session = AsyncMock()
+    session.closed = False
+    session.get = lambda *args, **kwargs: response
+    client._session = session
+
+    with pytest.raises(RequestFailedException, match="exceeded size limit"):
+        await client.async_download("https://cdn.example.test/huge.jpg")
+
+    response.read.assert_not_awaited()

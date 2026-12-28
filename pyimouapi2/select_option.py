@@ -8,8 +8,10 @@ from typing import Any
 from pyimouapi2.const import (
     PARAM_COLLECTION_POINT,
     PARAM_DEVICE_VOLUME,
+    PARAM_MOTION_DISTANCE,
     PARAM_NIGHT_VISION_MODE,
     PARAM_POWER_MODE,
+    PARAM_PROMPT_VOLUME,
 )
 
 PARAM_WIDE_DYNAMIC = "wide_dynamic"
@@ -19,8 +21,10 @@ _LOGGER = logging.getLogger(__name__)
 MAPPED_SELECT_TYPES = frozenset(
     {
         PARAM_DEVICE_VOLUME,
+        PARAM_MOTION_DISTANCE,
         PARAM_NIGHT_VISION_MODE,
         PARAM_POWER_MODE,
+        PARAM_PROMPT_VOLUME,
         PARAM_WIDE_DYNAMIC,
     }
 )
@@ -111,8 +115,34 @@ _POWER_MODE_RAW_TO_FRIENDLY = {
 _POWER_MODE_FRIENDLY_TO_RAW = {
     friendly: raw for raw, friendly in _POWER_MODE_RAW_TO_FRIENDLY.items()
 }
+_POWER_MODE_FRIENDLY_TO_RAW["long_battery_life"] = "5"
 for _k in _POWER_MODE_FRIENDLY_TO_RAW:
     _POWER_MODE_RAW_TO_FRIENDLY.setdefault(_k, _k)
+
+_PROMPT_VOLUME_RAW_TO_FRIENDLY = {
+    "0": "mute",
+    "1": "1",
+    "2": "2",
+    "3": "3",
+    "4": "4",
+    "5": "5",
+}
+_PROMPT_VOLUME_FRIENDLY_TO_RAW = {
+    friendly: raw for raw, friendly in _PROMPT_VOLUME_RAW_TO_FRIENDLY.items()
+}
+for _k in _PROMPT_VOLUME_FRIENDLY_TO_RAW:
+    _PROMPT_VOLUME_RAW_TO_FRIENDLY.setdefault(_k, _k)
+
+_MOTION_DISTANCE_RAW_TO_FRIENDLY = {
+    "0": "far",
+    "1": "medium",
+    "2": "near",
+}
+_MOTION_DISTANCE_FRIENDLY_TO_RAW = {
+    friendly: raw for raw, friendly in _MOTION_DISTANCE_RAW_TO_FRIENDLY.items()
+}
+for _k in _MOTION_DISTANCE_FRIENDLY_TO_RAW:
+    _MOTION_DISTANCE_RAW_TO_FRIENDLY.setdefault(_k, _k)
 
 
 def enum_desc_to_option_key(desc: str, raw_value: Any) -> str:
@@ -137,6 +167,10 @@ def to_friendly(select_type: str, raw: Any) -> str:
     key = _as_raw_str(raw)
     if select_type == PARAM_DEVICE_VOLUME:
         table = _VOLUME_RAW_TO_FRIENDLY
+    elif select_type == PARAM_PROMPT_VOLUME:
+        table = _PROMPT_VOLUME_RAW_TO_FRIENDLY
+    elif select_type == PARAM_MOTION_DISTANCE:
+        table = _MOTION_DISTANCE_RAW_TO_FRIENDLY
     elif select_type == PARAM_WIDE_DYNAMIC:
         table = _WDR_RAW_TO_FRIENDLY
     elif select_type == PARAM_POWER_MODE:
@@ -168,6 +202,10 @@ def to_raw(select_type: str, friendly: str) -> str:
     key = friendly.strip().lower()
     if select_type == PARAM_DEVICE_VOLUME:
         table = _VOLUME_FRIENDLY_TO_RAW
+    elif select_type == PARAM_PROMPT_VOLUME:
+        table = _PROMPT_VOLUME_FRIENDLY_TO_RAW
+    elif select_type == PARAM_MOTION_DISTANCE:
+        table = _MOTION_DISTANCE_FRIENDLY_TO_RAW
     elif select_type == PARAM_WIDE_DYNAMIC:
         table = _WDR_FRIENDLY_TO_RAW
     elif select_type == PARAM_POWER_MODE:

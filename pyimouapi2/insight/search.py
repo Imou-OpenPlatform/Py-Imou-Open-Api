@@ -57,7 +57,11 @@ def parse_search_ai_alarms(data: Any) -> tuple[str | None, list[InsightAlarmHit]
         tags_raw = row.get("aiTag")
         tags: list[str] = []
         if isinstance(tags_raw, list):
-            tags = [str(item).strip() for item in tags_raw if str(item).strip()]
+            tags = [
+                str(item).strip()
+                for item in tags_raw
+                if item is not None and str(item).strip()
+            ]
         thumb = row.get("thumbUrl")
         thumb_url = str(thumb).strip() if thumb else None
         alarm_type_raw = row.get("alarmType")

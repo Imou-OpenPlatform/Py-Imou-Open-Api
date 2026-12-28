@@ -19,6 +19,7 @@ _LOGGER = logging.getLogger(__name__)
 NUMERIC_SENSOR_TYPES = frozenset(
     {
         "battery",
+        "battery_lock",
         "temperature_current",
         "humidity_current",
         "power",
@@ -33,6 +34,7 @@ NUMERIC_SENSOR_TYPES = frozenset(
 INTEGER_NUMERIC_SENSOR_TYPES = frozenset(
     {
         "battery",
+        "battery_lock",
         "use_time",
         "switch_cnt",
     }

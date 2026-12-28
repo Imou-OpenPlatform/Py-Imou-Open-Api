@@ -121,7 +121,9 @@ def bulb_gate_satisfied(
     )
 
 
-_LOCK_HA_KEYS = frozenset({"lock_open", "lock_close", "lock_remote", "lock_status"})
+_LOCK_HA_KEYS = frozenset(
+    {"lock_open", "lock_close", "lock_remote", "lock_status", "battery_lock"}
+)
 
 
 def lock_device_type_satisfied(device_type: str | None) -> bool:
