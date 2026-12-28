@@ -58,6 +58,7 @@ from .const import (
     PARAM_PRODUCT_IDS,
     PARAM_STREAM_ID,
 )
+from .exceptions import InvalidAppIdOrSecretException
 from .openapi import ImouOpenApiClient
 from .product_detail import ProductDetail, parse_product_details
 
@@ -439,7 +440,7 @@ class ImouDeviceManager:
         if product_ids:
             try:
                 details = await self.async_get_product_details(product_ids)
-            except asyncio.CancelledError:
+            except (asyncio.CancelledError, InvalidAppIdOrSecretException):
                 raise
             except Exception as err:
                 _LOGGER.warning("Could not read product details: %s", err)
@@ -452,142 +453,170 @@ class ImouDeviceManager:
                         device.set_product_device_type(detail.device_type)
         return devices
 
+    _MAX_DEVICE_PAGES = 100
+
     async def _async_get_devices(
         self,
         page: int,
         page_size: int,
     ) -> list[ImouDevice]:
-        params = {
-            PARAM_PAGE: page,
-            PARAM_PAGE_SIZE: page_size,
-        }
-        data = await self._imou_api_client.async_request_api(
-            API_ENDPOINT_LIST_DEVICE_DETAILS, params
-        )
-        device_list = data.get(PARAM_DEVICE_LIST) if isinstance(data, dict) else None
-        if not isinstance(device_list, list) or not device_list:
-            return []
-        devices = []
-        for device in device_list:
-            device_id = device[PARAM_DEVICE_ID]
-            device_name = device[PARAM_DEVICE_NAME]
-            device_status = device[PARAM_DEVICE_STATUS]
-            brand = device[PARAM_BRAND]
-            device_model = device.get(PARAM_DEVICE_MODEL, "unknown")
-            imou_device = ImouDevice(
-                device_id, device_name, device_status, brand, device_model
+        devices: list[ImouDevice] = []
+        seen_ids: set[str] = set()
+        current_page = page
+        for _ in range(self._MAX_DEVICE_PAGES):
+            params = {
+                PARAM_PAGE: current_page,
+                PARAM_PAGE_SIZE: page_size,
+            }
+            data = await self._imou_api_client.async_request_api(
+                API_ENDPOINT_LIST_DEVICE_DETAILS, params
             )
-            imou_device.set_capability_ids(
-                capability_ids_from_raw(device.get(PARAM_CAPABILITY_IDS))
+            device_list = (
+                data.get(PARAM_DEVICE_LIST) if isinstance(data, dict) else None
             )
-            if PARAM_DEVICE_ABILITY in device:
-                imou_device.set_device_ability(
-                    _text_or_default(device[PARAM_DEVICE_ABILITY])
+            if not isinstance(device_list, list) or not device_list:
+                break
+            added = 0
+            for device in device_list:
+                if not isinstance(device, dict):
+                    continue
+                device_id = device.get(PARAM_DEVICE_ID)
+                if not device_id:
+                    continue
+                if device_id not in seen_ids:
+                    seen_ids.add(device_id)
+                    added += 1
+                device_name = device.get(PARAM_DEVICE_NAME) or device_id
+                device_status = device.get(PARAM_DEVICE_STATUS, "")
+                brand = device.get(PARAM_BRAND, "")
+                device_model = device.get(PARAM_DEVICE_MODEL, "unknown")
+                imou_device = ImouDevice(
+                    device_id, device_name, device_status, brand, device_model
                 )
-            if PARAM_DEVICE_VERSION in device:
-                imou_device.set_device_version(device[PARAM_DEVICE_VERSION])
-            if PARAM_PARENT_PRODUCT_ID in device:
-                imou_device.set_parent_product_id(device[PARAM_PARENT_PRODUCT_ID])
-            if PARAM_PARENT_DEVICE_ID in device:
-                imou_device.set_parent_device_id(device[PARAM_PARENT_DEVICE_ID])
-            if PARAM_CHANNEL_NUM in device:
-                imou_device.set_channel_number(device[PARAM_CHANNEL_NUM])
-            if PARAM_MULTI_FLAG in device:
-                imou_device.set_is_multi(device[PARAM_MULTI_FLAG])
-            access_type = device.get(PARAM_ACCESS_TYPE)
-            if isinstance(access_type, str) and access_type.strip():
-                imou_device.set_access_type(access_type.strip())
-            play_token = device.get("playTokenV2")
-            if isinstance(play_token, str) and play_token:
-                imou_device.set_play_token_v2(play_token)
-            raw_source = device.get("source")
-            imou_device.set_source(
-                raw_source.strip() if isinstance(raw_source, str) else ""
-            )
-            if PARAM_CHANNEL_LIST in device:
-                channel_list = device[PARAM_CHANNEL_LIST] or []
-                if not isinstance(channel_list, list):
-                    channel_list = []
-                channels = []
-                for channel in channel_list:
-                    channel_id = (
-                        str(channel[PARAM_CHANNEL_ID])
-                        if isinstance(channel[PARAM_CHANNEL_ID], int)
-                        else channel[PARAM_CHANNEL_ID]
+                imou_device.set_capability_ids(
+                    capability_ids_from_raw(device.get(PARAM_CAPABILITY_IDS))
+                )
+                if PARAM_DEVICE_ABILITY in device:
+                    imou_device.set_device_ability(
+                        _text_or_default(device[PARAM_DEVICE_ABILITY])
                     )
-                    channel_name = channel.get(PARAM_CHANNEL_NAME) or ""
-                    channel_status = channel.get(PARAM_CHANNEL_STATUS) or ""
-                    channel_ability = _text_or_default(
-                        channel.get(PARAM_CHANNEL_ABILITY)
-                    )
-                    parsed = ImouChannel(
-                        channel_id, channel_name, channel_status, channel_ability
-                    )
-                    parsed.set_capability_ids(
-                        capability_ids_from_raw(channel.get(PARAM_CAPABILITY_IDS))
-                    )
-                    raw_cs = _named_field(channel, PARAM_CS_STATUS)
-                    if raw_cs is None:
-                        raw_cs = _named_field(device, PARAM_CS_STATUS)
-                    if raw_cs is not None:
-                        parsed.set_cs_status(raw_cs)
-                    raw_insight = _named_field(channel, PARAM_AI_INSIGHT_STATUS)
-                    if raw_insight is None:
-                        raw_insight = _named_field(device, PARAM_AI_INSIGHT_STATUS)
-                    if raw_insight is not None:
-                        parsed.set_ai_insight_status(raw_insight)
-                    _LOGGER.debug(
-                        "device %s ch%s csStatus=%s aiInsightStatus=%s",
-                        device_id,
-                        channel_id,
-                        parsed.cs_status,
-                        parsed.ai_insight_status,
-                    )
-                    channels.append(parsed)
-                imou_device.set_channels(channels)
-            if PARAM_PRODUCT_ID in device:
-                imou_device.set_product_id(device[PARAM_PRODUCT_ID])
-            devices.append(imou_device)
-        # A full page may have more behind it. This counts what actually arrived
-        # rather than trusting `count`, which stops the paging either way: were
-        # that field the account total instead of this page's size, an account
-        # holding an exact multiple of page_size would page on forever.
-        if len(device_list) >= page_size:
-            devices.extend(await self._async_get_devices(page + 1, page_size))
+                if PARAM_DEVICE_VERSION in device:
+                    imou_device.set_device_version(device[PARAM_DEVICE_VERSION])
+                if PARAM_PARENT_PRODUCT_ID in device:
+                    imou_device.set_parent_product_id(device[PARAM_PARENT_PRODUCT_ID])
+                if PARAM_PARENT_DEVICE_ID in device:
+                    imou_device.set_parent_device_id(device[PARAM_PARENT_DEVICE_ID])
+                if PARAM_CHANNEL_NUM in device:
+                    imou_device.set_channel_number(device[PARAM_CHANNEL_NUM])
+                if PARAM_MULTI_FLAG in device:
+                    imou_device.set_is_multi(device[PARAM_MULTI_FLAG])
+                access_type = device.get(PARAM_ACCESS_TYPE)
+                if isinstance(access_type, str) and access_type.strip():
+                    imou_device.set_access_type(access_type.strip())
+                play_token = device.get("playTokenV2")
+                if isinstance(play_token, str) and play_token:
+                    imou_device.set_play_token_v2(play_token)
+                raw_source = device.get("source")
+                imou_device.set_source(
+                    raw_source.strip() if isinstance(raw_source, str) else ""
+                )
+                if PARAM_CHANNEL_LIST in device:
+                    channel_list = device[PARAM_CHANNEL_LIST] or []
+                    if not isinstance(channel_list, list):
+                        channel_list = []
+                    channels = []
+                    for channel in channel_list:
+                        if not isinstance(channel, dict):
+                            continue
+                        raw_channel_id = channel.get(PARAM_CHANNEL_ID)
+                        if raw_channel_id is None:
+                            continue
+                        channel_id = (
+                            str(raw_channel_id)
+                            if isinstance(raw_channel_id, int)
+                            else raw_channel_id
+                        )
+                        channel_name = channel.get(PARAM_CHANNEL_NAME) or ""
+                        channel_status = channel.get(PARAM_CHANNEL_STATUS) or ""
+                        channel_ability = _text_or_default(
+                            channel.get(PARAM_CHANNEL_ABILITY)
+                        )
+                        parsed = ImouChannel(
+                            channel_id, channel_name, channel_status, channel_ability
+                        )
+                        parsed.set_capability_ids(
+                            capability_ids_from_raw(channel.get(PARAM_CAPABILITY_IDS))
+                        )
+                        raw_cs = _named_field(channel, PARAM_CS_STATUS)
+                        if raw_cs is None:
+                            raw_cs = _named_field(device, PARAM_CS_STATUS)
+                        if raw_cs is not None:
+                            parsed.set_cs_status(raw_cs)
+                        raw_insight = _named_field(channel, PARAM_AI_INSIGHT_STATUS)
+                        if raw_insight is None:
+                            raw_insight = _named_field(device, PARAM_AI_INSIGHT_STATUS)
+                        if raw_insight is not None:
+                            parsed.set_ai_insight_status(raw_insight)
+                        _LOGGER.debug(
+                            "device %s ch%s csStatus=%s aiInsightStatus=%s",
+                            device_id,
+                            channel_id,
+                            parsed.cs_status,
+                            parsed.ai_insight_status,
+                        )
+                        channels.append(parsed)
+                    imou_device.set_channels(channels)
+                if PARAM_PRODUCT_ID in device:
+                    imou_device.set_product_id(device[PARAM_PRODUCT_ID])
+                devices.append(imou_device)
+            # A full page may have more behind it; stop if the API repeats a page.
+            if len(device_list) < page_size or added == 0:
+                break
+            current_page += 1
         return devices
 
     async def async_get_device_summaries(
         self, page: int = 1, page_size: int = 50
     ) -> list[ImouDeviceSummary]:
-        params = {
-            PARAM_PAGE: page,
-            PARAM_PAGE_SIZE: page_size,
-        }
-        data = await self._imou_api_client.async_request_api(
-            API_ENDPOINT_LIST_DEVICE_DETAILS, params
-        )
-        device_list = data.get(PARAM_DEVICE_LIST) if isinstance(data, dict) else None
-        if not isinstance(device_list, list) or not device_list:
-            return []
         summaries: list[ImouDeviceSummary] = []
-        for device in device_list:
-            device_id = device.get(PARAM_DEVICE_ID)
-            if not device_id:
-                continue
-            name = device.get(PARAM_DEVICE_NAME) or device_id
-            model = device.get(PARAM_DEVICE_MODEL, "")
-            status = str(device.get(PARAM_DEVICE_STATUS, ""))
-            summaries.append(
-                ImouDeviceSummary(
-                    device_id=device_id,
-                    name=name,
-                    model=model,
-                    status=status,
-                )
+        seen_ids: set[str] = set()
+        current_page = page
+        for _ in range(self._MAX_DEVICE_PAGES):
+            params = {
+                PARAM_PAGE: current_page,
+                PARAM_PAGE_SIZE: page_size,
+            }
+            data = await self._imou_api_client.async_request_api(
+                API_ENDPOINT_LIST_DEVICE_DETAILS, params
             )
-        # Counts what arrived rather than trusting `count`; see async_get_devices.
-        if len(device_list) >= page_size:
-            summaries.extend(await self.async_get_device_summaries(page + 1, page_size))
+            device_list = (
+                data.get(PARAM_DEVICE_LIST) if isinstance(data, dict) else None
+            )
+            if not isinstance(device_list, list) or not device_list:
+                break
+            added = 0
+            for device in device_list:
+                if not isinstance(device, dict):
+                    continue
+                device_id = device.get(PARAM_DEVICE_ID)
+                if not device_id or device_id in seen_ids:
+                    continue
+                seen_ids.add(device_id)
+                name = device.get(PARAM_DEVICE_NAME) or device_id
+                model = device.get(PARAM_DEVICE_MODEL, "")
+                status = str(device.get(PARAM_DEVICE_STATUS, ""))
+                summaries.append(
+                    ImouDeviceSummary(
+                        device_id=device_id,
+                        name=name,
+                        model=model,
+                        status=status,
+                    )
+                )
+                added += 1
+            if len(device_list) < page_size or added == 0:
+                break
+            current_page += 1
         return summaries
 
     async def async_list_device_details(
@@ -1056,16 +1085,11 @@ class ImouDeviceManager:
             batch = parse_local_record_list(data)
 
             for segment in batch:
-                record_id = getattr(segment, "record_id", None)
-                identity: str | tuple[str, str, str]
-                if record_id:
-                    identity = str(record_id)
-                else:
-                    identity = (
-                        segment.begin_time,
-                        segment.end_time,
-                        segment.file_name,
-                    )
+                identity = (
+                    segment.begin_time,
+                    segment.end_time,
+                    segment.file_name,
+                )
                 if identity not in seen:
                     seen.add(identity)
                     segments.append(segment)

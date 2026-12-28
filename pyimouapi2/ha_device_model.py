@@ -45,11 +45,21 @@ def _normalized_battery_level(value: Any) -> int | None:
     return int(value)
 
 
-def _battery_level_from_v2_info(data: Any) -> int | None:
-    """Select one active battery percentage from power.battery.info."""
+def _battery_level_from_v2_info(
+    data: Any, *, target_type: int | None = None
+) -> int | None:
+    """Select one active battery percentage from power.battery.info.
+
+    When ``target_type`` is set (e.g. ``1`` for door-lock battery), only entries
+    matching that ``type`` are considered. Smart locks report ``category=0``
+    alongside a valid ``state`` (e.g. ``state=1`` in use), so those entries act
+    as a fallback when no ``category=1`` entry is present.
+    """
     if not isinstance(data, list):
         return None
     first_active_level: int | None = None
+    fallback_type_zero: int | None = None
+    fallback_any: int | None = None
     for item in data:
         if not isinstance(item, dict):
             continue
@@ -58,13 +68,14 @@ def _battery_level_from_v2_info(data: Any) -> int | None:
         level = _normalized_battery_level(item.get("elecPercent"))
         if level is None:
             continue
+        if isinstance(battery_type, bool):
+            continue
+        if target_type is not None and battery_type != target_type:
+            continue
         if category is None:
             # UA7L and similar AOV rows omit category but still report elecPercent.
-            # Bool or other non-int category values stay malformed and are skipped.
-            if isinstance(battery_type, bool):
-                continue
             if isinstance(battery_type, int):
-                if battery_type == 0:
+                if target_type is not None or battery_type == 0:
                     return level
                 if first_active_level is None and battery_type >= 0:
                     first_active_level = level
@@ -74,17 +85,30 @@ def _battery_level_from_v2_info(data: Any) -> int | None:
         if (
             isinstance(category, bool)
             or not isinstance(category, int)
-            or category != 1
-            or isinstance(battery_type, bool)
             or not isinstance(battery_type, int)
             or battery_type < 0
         ):
             continue
-        if battery_type == 0:
-            return level
-        if first_active_level is None:
-            first_active_level = level
-    return first_active_level
+        if category == 1:
+            if target_type is not None or battery_type == 0:
+                return level
+            if first_active_level is None:
+                first_active_level = level
+        elif category == 0:
+            state = item.get("state")
+            if isinstance(state, int) and not isinstance(state, bool) and state != 6:
+                if target_type is not None:
+                    if fallback_any is None:
+                        fallback_any = level
+                elif battery_type == 0 and fallback_type_zero is None:
+                    fallback_type_zero = level
+                elif fallback_any is None:
+                    fallback_any = level
+    if first_active_level is not None:
+        return first_active_level
+    if fallback_type_zero is not None:
+        return fallback_type_zero
+    return fallback_any
 
 
 def _byte_count(value: Any) -> int | None:
@@ -559,7 +583,7 @@ class ImouHaDevice:
 
     def __str__(self) -> str:
         return (
-            f"device_id: {self._device_id}, product_id:{self._product_id},parent_device_id:{self._parent_product_id},device_name: {self._device_name}, manufacturer: {self._manufacturer}, "
+            f"device_id: {self._device_id}, product_id:{self._product_id},parent_device_id:{self._parent_device_id},device_name: {self._device_name}, manufacturer: {self._manufacturer}, "
             f"model: {self._model}, swversion: {self._swversion},selects:{self._selects},sensors:{self._sensors},"
             f"switches:{self._switches},binary_sensors:{self.binary_sensors},buttons:{self._buttons},texts:{self.texts}"
         )

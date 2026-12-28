@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sys
 import traceback
 
 
@@ -24,10 +23,9 @@ class ImouException(Exception):
 
     def traceback(self) -> str:
         """Return the traceback as a string."""
-        exc_info = sys.exc_info()
-        if exc_info[0] is None:
+        if self.__traceback__ is None:
             return ""
-        return "".join(traceback.format_exception(*exc_info))
+        return "".join(traceback.format_exception(type(self), self, self.__traceback__))
 
     def get_title(self) -> str:
         """Return the title of the exception which will be then translated."""

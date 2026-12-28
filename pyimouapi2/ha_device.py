@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 from collections.abc import Callable, Coroutine, Mapping
 from collections.abc import Set as AbstractSet
 from typing import Any
@@ -41,6 +42,7 @@ from .const import (
     ERROR_CODE_NO_PERMISSION,
     PARAM_AI_INSIGHT_STATUS,
     PARAM_BATTERY,
+    PARAM_BATTERY_LOCK,
     PARAM_CHANNEL_ID,
     PARAM_CHANNEL_LIST,
     PARAM_CHANNEL_STATUS,
@@ -316,6 +318,14 @@ class ImouHaDeviceManager:
                 if level is not None:
                     return True, level
             return False, None
+        if key == PARAM_BATTERY_LOCK:
+            if "power.battery.info" in values:
+                level = _battery_level_from_v2_info(
+                    values["power.battery.info"], target_type=1
+                )
+                if level is not None:
+                    return True, level
+            return False, None
         target_id = str(meta[PARAM_V2_TARGET_ID])
         if target_id not in values:
             return False, None
@@ -366,7 +376,11 @@ class ImouHaDeviceManager:
             if isinstance(raw_value, dict | list) or raw_value is None:
                 return False
             value = str(raw_value) if isinstance(raw_value, int) else raw_value
-            normalized = to_friendly(key, value)
+            options = select_state.get(PARAM_OPTIONS) or []
+            if options and value in options:
+                normalized = value
+            else:
+                normalized = to_friendly(key, value)
             if select_state.get(PARAM_CURRENT_OPTION) == normalized:
                 return False
             select_state[PARAM_CURRENT_OPTION] = normalized
@@ -938,6 +952,8 @@ class ImouHaDeviceManager:
                     device.device_id,
                     str(device.channel_id),
                 )
+            except InvalidAppIdOrSecretException:
+                raise
             except ImouException as err:
                 if err.api_code in _AI_INSIGHT_PLAN_NO_PACKAGE:
                     device.set_ai_insight_label("inactive")
@@ -985,6 +1001,8 @@ class ImouHaDeviceManager:
                     device.device_id,
                     str(device.channel_id),
                 )
+            except InvalidAppIdOrSecretException:
+                raise
             except ImouException as err:
                 if err.api_code in _CLOUD_PLAN_NO_PACKAGE:
                     device.set_ai_insight_cloud_label("inactive")
@@ -1418,10 +1436,10 @@ class ImouHaDeviceManager:
                 device.capability_ids and "ptz.aim.relative" in device.capability_ids
             )
             if service_id == "ptz.aim.step" and code and relative_ok:
-                self._ptz_relative_channels.add(key)
                 await self._async_press_button_by_v2(
                     device, button_type, "ptz.aim.relative", duration
                 )
+                self._ptz_relative_channels.add(key)
                 return
             raise
 
@@ -1676,7 +1694,10 @@ class ImouHaDeviceManager:
             if isinstance(raw_by_option, dict) and option in raw_by_option:
                 value: int | str = raw_by_option[option]
             elif value_type == "int":
-                value = int(to_raw(select_type, option))
+                if option.lstrip("-").isascii() and option.lstrip("-").isdigit():
+                    value = int(option)
+                else:
+                    value = int(to_raw(select_type, option))
             else:
                 value = option
         elif value_type == "int":
@@ -1696,12 +1717,18 @@ class ImouHaDeviceManager:
             return None
         for key in ("minutes", "countdownMinutes", "remainMinutes", "countdown"):
             value = output.get(key)
-            if isinstance(value, (int, float)):
+            if isinstance(value, bool):
+                continue
+            if isinstance(value, (int, float)) and math.isfinite(value):
                 return str(int(value))
             if isinstance(value, str) and value.isdigit():
                 return value
         seconds = output.get("countdownSeconds")
-        if isinstance(seconds, (int, float)):
+        if (
+            not isinstance(seconds, bool)
+            and isinstance(seconds, (int, float))
+            and math.isfinite(seconds)
+        ):
             return str(int(seconds) // 60)
         return None
 

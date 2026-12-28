@@ -71,7 +71,7 @@ def parse_cloud_records_data(data: Any) -> list[CloudRecordSegment]:
             except (TypeError, ValueError):
                 encrypt_mode = None
         record_type = item.get("type")
-        type_str = str(record_type).strip() if record_type else None
+        type_str = str(record_type).strip() if record_type not in (None, "") else None
         segments.append(
             CloudRecordSegment(
                 record_id=record_id,

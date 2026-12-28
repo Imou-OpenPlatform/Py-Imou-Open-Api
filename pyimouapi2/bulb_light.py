@@ -165,8 +165,10 @@ def _as_int(raw: Any) -> int | None:
         return int(raw)
     if isinstance(raw, str):
         text = raw.strip()
-        if text.lstrip("-").isdigit():
+        try:
             return int(text)
+        except ValueError:
+            return None
     return None
 
 

@@ -116,11 +116,35 @@ bindings:
     ha_platform: select
     scope: channel
 
+  - ha_key: night_vision
+    target_id: image.night.enabled
+    kind: property
+    ha_platform: switch
+    scope: channel
+
   - ha_key: device_volume
     target_id: audio.volume.level
     kind: property
     ha_platform: select
     scope: device
+
+  - ha_key: prompt_volume
+    target_id: audio.prompt.level
+    kind: property
+    ha_platform: select
+    scope: device
+
+  - ha_key: ringer_dnd
+    target_id: audio.dnd.ringer
+    kind: property
+    ha_platform: switch
+    scope: device
+
+  - ha_key: motion_distance
+    target_id: detection.motion.distance
+    kind: property
+    ha_platform: select
+    scope: channel
 
   - ha_key: power_mode
     target_id: power.mode.mode
@@ -137,6 +161,12 @@ bindings:
   - ha_key: battery
     target_id: power.battery.level
     fallback_target_id: power.battery.info
+    kind: property
+    ha_platform: sensor
+    scope: device
+
+  - ha_key: battery_lock
+    target_id: power.battery.info
     kind: property
     ha_platform: sensor
     scope: device

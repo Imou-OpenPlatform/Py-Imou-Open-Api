@@ -39,9 +39,10 @@ def parse_record_flv_urls(
     if flv_hd and not is_flv_playback_url(flv_hd):
         flv_hd = None
     primary = flv_hd if prefer_hd else flv
+    secondary = flv if prefer_hd else flv_hd
     if primary is None:
-        primary = flv if prefer_hd else flv_hd
-    return primary, flv_hd if prefer_hd else flv
+        return secondary, None
+    return primary, secondary
 
 
 async def async_create_device_realtime_flv(

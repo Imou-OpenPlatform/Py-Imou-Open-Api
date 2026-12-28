@@ -292,14 +292,24 @@ class ImouOpenApiClient:
         response = await self._async_request_api(
             API_ENDPOINT_ACCESS_TOKEN, {}, refresh_on_expiry=False
         )
-        self._access_token = response[PARAM_ACCESS_TOKEN]
+        token = response.get(PARAM_ACCESS_TOKEN) if isinstance(response, dict) else None
+        if not isinstance(token, str) or not token.strip():
+            raise RequestFailedException(
+                "accessToken missing or invalid in token response"
+            )
+        new_api_url: str | None = None
         if PARAM_CURRENT_DOMAIN in response:
             raw = response[PARAM_CURRENT_DOMAIN]
-            if "://" not in raw:
-                raw = f"https://{raw}"
-            parsed = urlparse(raw)
-            if parsed.netloc:
-                self._api_url = parsed.netloc
+            if isinstance(raw, str) and raw.strip():
+                domain = raw.strip()
+                if "://" not in domain:
+                    domain = f"https://{domain}"
+                parsed = urlparse(domain)
+                if parsed.netloc:
+                    new_api_url = parsed.netloc
+        self._access_token = token
+        if new_api_url is not None:
+            self._api_url = new_api_url
 
     async def async_request_api(
         self, endpoint: str, params: dict[str, Any] | None = None

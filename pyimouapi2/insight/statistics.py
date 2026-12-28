@@ -200,7 +200,11 @@ def _timings(raw: Any) -> tuple[LabelTiming, ...]:
             continue
         times_raw = item.get("alarmDateTimeArr")
         times = (
-            tuple(str(value).strip() for value in times_raw if str(value).strip())
+            tuple(
+                str(value).strip()
+                for value in times_raw
+                if value is not None and str(value).strip()
+            )
             if isinstance(times_raw, list)
             else ()
         )
